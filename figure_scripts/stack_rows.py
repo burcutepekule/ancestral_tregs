@@ -3,8 +3,7 @@
 ============================================================================
 stack_rows.py -- stack two separately rendered halves into one figure.
 
-The same job Fig_5_assemble.py does, minus the panel-letter typesetting: here
-both halves already carry their own letters (A, B from lib/fig_skeleton.R,
+Both halves already carry their own panel letters (A, B from lib/fig_skeleton.R,
 C, D from lib/fig_load_balance.R), so nothing is drawn on top. The bottom
 half is resized to the top half's pixel width if the two differ, and the two
 are butted together with no gap on a white canvas.

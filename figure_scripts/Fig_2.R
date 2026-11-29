@@ -618,6 +618,40 @@ SHIFT_LEG_LINE = 2.15
 SHIFT_LET_LINE = 3.3
 PEAKS = list()       # density peaks per panel and group, for the numbers export
 GROUPS = list()      # the plotted points per panel and group, for the numbers export
+## ---- MAIN-ISLAND RULE -------------------------------------------------------
+## A group's density can break into islands. Only the island containing that
+## group's median is drawn, and the axes are set from the islands that survive;
+## stray lobes neither clutter the panel nor stretch the range. ZOOM_MAIN=0
+## restores the previous full-range behaviour.
+ZOOM_MAIN = !identical(Sys.getenv("ZOOM_MAIN", "1"), "0")
+.pip = function(px, py, X, Y) {            # ray casting, TRUE if (px,py) inside
+  n = length(X); inside = FALSE; j = n
+  for (i in seq_len(n)) {
+    if (((Y[i] > py) != (Y[j] > py)) &&
+        (px < (X[j] - X[i]) * (py - Y[i]) / (Y[j] - Y[i] + 1e-300) + X[i])) inside = !inside
+    j = i }
+  inside }
+.island = function(x, y, xr, yr) {
+  ok = is.finite(x) & is.finite(y); x = x[ok]; y = y[ok]
+  if (length(x) < N_CONTOUR_MIN) return(NULL)
+  ex = 0.10 * diff(xr); ey = 0.10 * diff(yr)
+  k = tryCatch(MASS::kde2d(x, y, n = 120,
+        lims = c(xr[1]-ex, xr[2]+ex, yr[1]-ey, yr[2]+ey)), error = function(e) NULL)
+  if (is.null(k)) return(NULL)
+  ix = pmin(pmax(findInterval(x, k$x), 1L), length(k$x))
+  iy = pmin(pmax(findInterval(y, k$y), 1L), length(k$y))
+  lv = as.numeric(quantile(k$z[cbind(ix, iy)], 1 - HDR_P[1], na.rm = TRUE))
+  if (!is.finite(lv) || lv <= 0) return(NULL)
+  mx0 = median(x); my0 = median(y)
+  ps = contourLines(k$x, k$y, k$z, levels = lv)
+  keep = Filter(function(p) .pip(mx0, my0, p$x, p$y), ps)
+  if (!length(keep)) keep = ps[which.max(vapply(ps, function(p) length(p$x), 1L))]
+  list(keep = keep) }
+.island_box = function(isl) {
+  if (is.null(isl)) return(NULL)
+  c(min(vapply(isl$keep, function(p) min(p$x), 0)), max(vapply(isl$keep, function(p) max(p$x), 0)),
+    min(vapply(isl$keep, function(p) min(p$y), 0)), max(vapply(isl$keep, function(p) max(p$y), 0))) }
+
 draw_shift = function(pat, yv, ylab_expr, xL, xR, yb, yt, letter, ttl, showleg) {
   blb = lb[sys %in% KEEP_SYS & pathogenic == pat]
   bhb = hb[sys %in% KEEP_SYS & pathogenic == pat]
@@ -626,6 +660,17 @@ draw_shift = function(pat, yv, ylab_expr, xL, xR, yb, yt, letter, ttl, showleg) 
   XA = c(ob$Eh, bhb$Eh, blb$Eh); YA = c(ob[[yv]], bhb[[yv]], blb[[yv]])
   xlim = lim_pad(XA, lo = 0, hi = K_E)
   ylim = lim_pad(YA, lo = 0, hi = if (yv == "PLP") K_E else K_M_CAP)
+  if (ZOOM_MAIN) {
+    .gs = list(list(ob$Eh, ob[[yv]]), list(bhb$Eh, bhb[[yv]]), list(blb$Eh, blb[[yv]]))
+    .bx = Filter(Negate(is.null), lapply(.gs, function(g) .island_box(.island(g[[1]], g[[2]], xlim, ylim))))
+    if (length(.bx)) {
+      .m = do.call(rbind, .bx)
+      .nx = c(min(.m[,1]), max(.m[,2])); .ny = c(min(.m[,3]), max(.m[,4]))
+      .px = 0.06 * diff(.nx); .py = 0.06 * diff(.ny)
+      xlim = c(max(0, .nx[1]-.px), min(K_E, .nx[2]+.px))
+      ylim = c(max(0, .ny[1]-.py), min(if (yv == "PLP") K_E else K_M_CAP, .ny[2]+.py))
+      cat(sprintf("[Fig. 2] %s zoom: Eh %.1f-%.1f, %s %.1f-%.1f\n", letter,
+                  xlim[1], xlim[2], yv, ylim[1], ylim[2])) } }
   par(fig = c(xL, xR, yb, yt), mar = c(3.4, 3.4, SHIFT_MAR_TOP, 0.4), mgp = c(2.1, 0.6, 0), new = TRUE)
   plot(NA, xlim = xlim, ylim = ylim, xlab = expression(E[h]), ylab = ylab_expr, main = "", xaxt = "n")
   axis(1, at = seq(0, 100, by = 40))   # regular ticks; R would drop overlapping labels at by = 20
@@ -648,16 +693,29 @@ draw_shift = function(pat, yv, ylab_expr, xL, xR, yb, yt, letter, ttl, showleg) 
     ix = pmin(pmax(findInterval(x, k$x), 1L), length(k$x))
     iy = pmin(pmax(findInterval(y, k$y), 1L), length(k$y))
     dz = k$z[cbind(ix, iy)]
+    mx0 = median(x); my0 = median(y)
+    .outer = NULL
+    if (ZOOM_MAIN) {
+      lv1 = as.numeric(quantile(dz, 1 - HDR_P[1], na.rm = TRUE))
+      if (is.finite(lv1) && lv1 > 0) {
+        ps = contourLines(k$x, k$y, k$z, levels = lv1)
+        .outer = Filter(function(p) .pip(mx0, my0, p$x, p$y), ps)
+        if (!length(.outer)) .outer = NULL } }
+    .keep_p = function(p) {
+      if (is.null(.outer)) return(TRUE)
+      if (.pip(mx0, my0, p$x, p$y)) return(TRUE)
+      cx = mean(p$x); cy = mean(p$y)
+      any(vapply(.outer, function(q) .pip(cx, cy, q$x, q$y), TRUE)) }
     for (i in seq_along(HDR_P)) {
       lv = as.numeric(quantile(dz, 1 - HDR_P[i], na.rm = TRUE))
       if (!is.finite(lv) || lv <= 0) next
       for (p in contourLines(k$x, k$y, k$z, levels = lv))
-        polygon(p$x, p$y, col = adjustcolor(col, HDR_A[i]), border = NA)
+        if (.keep_p(p)) polygon(p$x, p$y, col = adjustcolor(col, HDR_A[i]), border = NA)
     }
     lv = as.numeric(quantile(dz, 1 - HDR_P[1], na.rm = TRUE))
     if (is.finite(lv) && lv > 0)
       for (p in contourLines(k$x, k$y, k$z, levels = lv))
-        lines(p$x, p$y, col = adjustcolor(col, 0.65), lwd = 1.1)
+        if (.keep_p(p)) lines(p$x, p$y, col = adjustcolor(col, 0.65), lwd = 1.1)
   }
   hdr(ob$Eh, ob[[yv]], "grey45"); hdr(bhb$Eh, bhb[[yv]], HIGH); hdr(blb$Eh, blb[[yv]], LOW)
 
@@ -741,7 +799,9 @@ draw_shift = function(pat, yv, ylab_expr, xL, xR, yb, yt, letter, ttl, showleg) 
   }
   ## drawing order: secondary peaks, arrows, main peaks
   SEC_ALPHA = as.numeric(Sys.getenv("SEC_ALPHA", "0.65"))
-  sdi = function(pk, col) if (!is.null(pk$sec))
+  ## Secondary density peaks are OFF by default; SHOW_SEC=1 restores them.
+  SHOW_SEC = nzchar(Sys.getenv("SHOW_SEC", ""))
+  sdi = function(pk, col) if (SHOW_SEC && !is.null(pk$sec))
     points(pk$sec[,1], pk$sec[,2], pch = 23, bg = adjustcolor("white", SEC_ALPHA),
            col = col, cex = MDI_CEX * 0.85, lwd = 2.2)
   sdi(PK_ob, "grey45"); sdi(PK_hb, HIGH); sdi(PK_lb, LOW)

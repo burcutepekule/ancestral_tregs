@@ -262,13 +262,9 @@ These checks were run on the repository as it is here, starting from the CSV fil
 - **The CSV files lose nothing.** Each of the 39 tables, read back from CSV, is identical
   to the table it was written from: same columns, same classes, same bits.
 - **The figures come out.** `setup_data.R` then `make_figures.sh` renders all 14 computed
-  figures. Five are identical, pixel for pixel, to the images in the manuscript (Figs. 2
-  and 5, Extended Data Figs. 5 and 6, Supplementary Fig. 3). The other nine show the same
-  data and differ from the manuscript images only in placement, by at most five pixels:
-  after letting each small block of the image slide into alignment, nothing is left over
-  except sub-pixel differences in text labels with subscripts. The same test flags a
-  figure drawn from data changed by 1%. All 14 are identical, pixel for pixel, to what the
-  authors' working scripts produce from the original data files.
+  figures. All 14 are identical, pixel for pixel, to the images in the manuscript and to
+  what the authors' working scripts produce from the original data files (checked
+  2026-11-29, after the manuscript images were re-rendered from the final scripts).
 - **The numbers come out.** The tables that the scripts write to `source_data/` (the
   counts and statistics behind Fig. 2, the load-balance figures, Supplementary Figs. 1
   and 3) are byte-identical to the ones the Methods were written from.

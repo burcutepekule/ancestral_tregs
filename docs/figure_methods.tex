@@ -382,10 +382,16 @@ pair lacks its OFF point.
 Panel C (sterile) and D (pathogenic) are in the $(E_h, M_1)$ plane, panel E
 (pathogenic) in the $(E_h, P_{LP})$ plane.
 
-\emph{Axes.} The window of each panel spans the 0.5\% to 99.5\% quantiles of all three
-groups' coordinates, widened by 6\% of that span on each side and clipped to
-$[0, 100]$ ($E_h$, $M_1$, $P_{LP}$). This gives $E_h \in [0, 100]$, $M_1 \in [0, 100]$ (C);
-$E_h \in [0, 88.0]$, $M_1 \in [0, 100]$ (D); $E_h \in [0, 88.0]$, $P_{LP} \in [0, 94.3]$ (E).
+\emph{Axes.} A first window for each panel spans the 0.5\% to 99.5\% quantiles of all
+three groups' coordinates, widened by 6\% of that span on each side and clipped to
+$[0, 100]$ ($E_h$, $M_1$, $P_{LP}$). On a kernel density surface over that window (as in
+the next paragraph), the 90\% region of a group can break into separate islands; the
+island that contains the group's median is its \emph{main island} (if no island
+contains the median, the largest one). The window is then narrowed to the bounding
+box of the three groups' main islands, again widened by 6\% of its span on each side
+and clipped to $[0, 100]$. This gives $E_h \in [0, 100]$, $M_1 \in [0, 100]$ (C);
+$E_h \in [0, 95.2]$, $M_1 \in [0, 100]$ (D); $E_h \in [0, 93.1]$, $P_{LP} \in [0, 58.7]$ (E).
+(\texttt{ZOOM\_MAIN=0} keeps the first window and draws every island.)
 % from: Fig_2_panelCDE.csv xlim_*, ylim_*
 
 \emph{Density bands.} Each group is drawn as nested highest-density regions of a
@@ -394,8 +400,10 @@ bandwidth, $120\times120$ grid over the window extended by 10\% on each side). T
 region enclosing a fraction $p$ of the group is bounded by the density contour at
 the $(1-p)$ quantile of the estimated density evaluated at the group's own points,
 for $p = 0.90, 0.70, 0.50, 0.25$ (lighter to darker fill); the $p = 0.90$ contour is
-also outlined. Because each group's bands are defined by its own mass, groups of
-different spread are comparable.
+also outlined. Only a group's main island is drawn: of the polygons of its four
+bands, those that contain the group's median or whose centroid lies inside the
+$p = 0.90$ island that contains the median; stray lobes are omitted. Because each
+group's bands are defined by its own mass, groups of different spread are comparable.
 
 \emph{Markers.} Diamonds mark density modes, not medians. On the same kernel surface,
 candidate peaks are interior grid cells not lower than any of their 8 neighbors, with height
@@ -404,23 +412,26 @@ coordinates scaled by the window width in each axis) from every higher retained
 peak. Every point of the group is assigned to its nearest candidate peak (same scaled
 distance), and the share of points so assigned is the peak's \emph{mass}. Peaks with
 mass $\ge 0.25$ are retained; if none reaches 0.25 the most massive peak alone is
-retained. Retained peaks are ranked by mass; the first is the filled diamond, a
-second (if any) the open diamond; at most two are drawn. Arrows join the main OFF
+retained. Retained peaks are ranked by mass; the first, the main peak, is the filled
+diamond. A second retained peak is listed in Table~\ref{tab:fig01-CDE} but not drawn
+(\texttt{SHOW\_SEC=1} draws it as an open diamond). Arrows join the main OFF
 peak to the main peak of each ON group, are trimmed to the marker edge, and are
 omitted when shorter than 2.4 times that trim. In panels C and D one peak is retained
-per group; in three of these six groups (C OFF, C ON high-burden, D ON high-burden)
-no peak reaches mass 0.25 and the retained peak is the most massive one. In E the OFF
-and ON high-burden groups have two retained peaks each (Table~\ref{tab:fig01-CDE}).
-The main OFF and ON high-burden peaks of E lie close together near $P_{LP} = 0$. The masses are those of a nearest-peak partition of the
-points and depend on the number of candidate peaks (7--14 per group in C, D; 2--8 in E).
+per group, except D ON low-burden with two; in three of these six groups (C OFF, C ON
+high-burden, D ON high-burden) no peak reaches mass 0.25 and the retained peak is the
+most massive one. In E the OFF and ON high-burden groups have two retained peaks each
+(Table~\ref{tab:fig01-CDE}). The main OFF and ON high-burden peaks of E lie close
+together near $P_{LP} = 0$. The masses are those of a nearest-peak partition of the
+points and depend on the number of candidate peaks (7--12 per group in C, D; 2--9 in E).
 % from: Fig_2_panelCDE.csv peak*_*, n_peak_candidates, n_peaks_kept, n_peaks_drawn
 
 \begin{table}[H]
 \centering
 \caption{Panels C--E: the three groups of final states. $n$ = number of (unit, $K_g$) pairs
 (each OFF point repeated once per qualifying $K_g$). Median and interquartile range
-(IQR) of the coordinates; main (and second) density peak with its assigned mass.
-Peak coordinates are kernel-grid cell centers.}
+(IQR) of the coordinates; main (and second) density peak with its assigned mass; the
+main peak is the filled diamond, the second is not drawn. Peak coordinates are
+kernel-grid cell centers.}
 \label{tab:fig01-CDE}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -432,12 +443,12 @@ panel & group & $n$ & \multicolumn{2}{c}{$E_h$} & \multicolumn{2}{c}{$y$} & main
 C ($y = M_1$) & OFF          & 2{,}537 & 22.1 & 11.7--37.7 & 72.9 & 40.9--92.2 & (12.2, 94.9), 0.24 & -- \\
               & ON high      & 2{,}537 & 32.5 & 18.0--49.4 & 43.1 & 21.6--69.4 & (55.5, 11.2), 0.16 & -- \\
               & ON low       & 2{,}537 & 71.1 & 55.2--86.2 & 6.0 & 2.4--14.2 & (92.9, 2.1), 0.27 & -- \\
-D ($y = M_1$) & OFF          & 3{,}294 & 27.2 & 15.0--42.4 & 75.0 & 47.3--92.2 & (21.4, 94.9), 0.28 & -- \\
-              & ON high      & 3{,}294 & 29.3 & 19.1--41.0 & 34.8 & 10.6--65.1 & (26.7, 7.1), 0.20 & -- \\
-              & ON low       & 3{,}294 & 48.5 & 36.7--60.2 & 17.2 & 9.4--32.9 & (58.6, 9.2), 0.32 & -- \\
-E ($y = P_{LP}$) & OFF       & 3{,}294 & 27.2 & 15.0--42.4 & 0.08 & 0.00--5.19 & (11.6, 0.08), 0.54 & (47.1, 9.6), 0.46 \\
-              & ON high      & 3{,}294 & 29.3 & 19.1--41.0 & 4.81 & 0.00--67.6 & (16.9, 0.08), 0.41 & (31.1, 68.6), 0.28 \\
-              & ON low       & 3{,}294 & 48.5 & 36.7--60.2 & 9.19 & 1.64--24.4 & (48.9, 2.9), 0.28 & -- \\
+D ($y = M_1$) & OFF          & 3{,}294 & 27.2 & 15.0--42.4 & 75.0 & 47.3--92.2 & (21.2, 94.9), 0.28 & -- \\
+              & ON high      & 3{,}294 & 29.3 & 19.1--41.0 & 34.8 & 10.6--65.1 & (27.0, 7.1), 0.19 & -- \\
+              & ON low       & 3{,}294 & 48.5 & 36.7--60.2 & 17.2 & 9.4--32.9 & (58.6, 9.2), 0.40 & (35.6, 12.2), 0.29 \\
+E ($y = P_{LP}$) & OFF       & 3{,}294 & 27.2 & 15.0--42.4 & 0.08 & 0.00--5.19 & (11.3, 0.05), 0.55 & (47.0, 8.9), 0.45 \\
+              & ON high      & 3{,}294 & 29.3 & 19.1--41.0 & 4.81 & 0.00--67.6 & (17.0, 0.64), 0.63 & (52.6, 0.64), 0.37 \\
+              & ON low       & 3{,}294 & 48.5 & 36.7--60.2 & 9.19 & 1.64--24.4 & (48.9, 2.4), 0.27 & -- \\
 \bottomrule
 \end{tabular}
 % from: source_data/Fig_2_panelCDE.csv (all columns), rounded
@@ -610,9 +621,11 @@ pathogenic, 3{,}294 pairs from 836 units, $(E_h, M_1)$; (E) the same pathogenic 
 in $(E_h, P_{LP})$. Per pair: the minimum-burden ON final state (blue, ``ON low-burden''), the maximum-burden ON final state (red, ``ON
 high-burden'') and the knockout final state of the same unit (gray, ``OFF''). Shaded
 bands are highest-density regions enclosing 90, 70, 50 and 25\% of each group;
-diamonds mark the most massive density peak of each group (filled) and, where it
-holds at least a quarter of the group, a second peak (open). Arrows run from the
-main OFF peak to the two main ON peaks and are omitted where shorter than the markers.
+only the density island that contains each group's median is drawn, and the axes are
+set from those islands; a filled diamond marks the most massive density peak of each
+group (a second retained peak, where there is one, is listed in
+Table~\ref{tab:fig01-CDE} but not drawn). Arrows run from the main OFF peak to the two
+main ON peaks and are omitted where shorter than the markers.
 ``Attractor'' in the key denotes these final states; no fixed points were computed. No knockout system in the experiment has final
 states spanning more than 20 burden units.
 \textbf{(F, G)} Pathogenic units with a low-burden final state at one or more $K_g$
