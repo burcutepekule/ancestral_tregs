@@ -42,7 +42,8 @@ to throughout. Section, table and equation numbers given as ``of the Methods''
 are numbers in that document.
 
 Figures are named by the index they carry in the submitted dossier: \textbf{Fig.~1}
-to \textbf{Fig.~5} in the main text, \textbf{Extended Data Fig.~1} to
+to \textbf{Fig.~6} in the main text (Fig.~1, the model diagram, and Fig.~6, the
+evolutionary timeline, are drawn by hand and have no section here), \textbf{Extended Data Fig.~1} to
 \textbf{Extended Data Fig.~7} in the Extended Data, and
 \textbf{Supplementary Fig.~1} to \textbf{Supplementary Fig.~3} in the
 Supplementary Information. Where one analysis produces panels that now sit in two
@@ -2966,7 +2967,8 @@ Fig.~2 & \texttt{Fig\_2.R} & \texttt{effero\_knockout.rds}; for F, G also \textt
 Figs.~3A, 3B; Extended Data Figs.~2A, 2B & \texttt{Fig\_3.R}, \texttt{Extended\_Data\_Fig\_2.R}, \texttt{lib/fig\_skeleton.R} & \texttt{skeleton\_sterile.rds}, \texttt{rescue\_sterile.rds}, \texttt{skeleton\_pathogenic\_help.rds}, \texttt{rescue\_pathogenic\_help.rds} & \texttt{pipeline/03\_select.R}\\
 Fig.~3C; Extended Data Fig.~2C & \texttt{Fig\_3.R}, \texttt{Extended\_Data\_Fig\_2.R}, \texttt{lib/fig\_load\_balance.R} & \texttt{load\_balance\_sterile.rds}, \texttt{load\_balance\_pathogenic\_help.rds} & \texttt{pipeline/20\_load\_balance.R} (from \texttt{rescue\_*}, \texttt{skeleton\_*}, \texttt{selected\_big.rds})\\
 Fig.~4 & \texttt{Fig\_4.R}, \texttt{lib/fig\_damage\_matched.R}, \texttt{lib/fig\_demo\_case.R} & \texttt{fig04\_gated\_units.rds}, \texttt{fig04\_damage\_matched\_gated.rds}, \texttt{fig04b\_v3\_trajectories.rds} (Extended Data Fig.~5 also reads \texttt{fig06\_first\_peak.rds}; the fourth arm of the Methods, \texttt{aux\_gated\_fourth\_arm.rds}, is read by the numbers script only) & \texttt{pipeline/43\_damage\_matched\_gated\_units.R}, \texttt{40\_damage\_matched.R} (\texttt{cluster/damage\_matched\_gated.sh}), \texttt{41\_damage\_matched\_trajectories.R}, \texttt{42\_first\_peak.R}; \texttt{pipeline/48\_gated\_fourth\_arm.R}\\
-Fig.~5; Extended Data Fig.~6 & \texttt{Fig\_5.R}, \texttt{Fig\_5\_assemble.py}, \texttt{lib/fig\_imperfect\_treg.R} & \texttt{fig05\_switch\_prob\_cells.rds}, \texttt{fig05\_switch\_prob\_units.rds}, \texttt{fig05\_units.csv} & \texttt{pipeline/60}--\texttt{63\_imperfect\_*.R}\\
+Fig.~5; Extended Data Fig.~6 & \texttt{Fig\_5.R}, \texttt{lib/fig\_imperfect\_treg.R} & \texttt{fig05\_switch\_prob\_cells.rds}, \texttt{fig05\_switch\_prob\_units.rds}, \texttt{fig05\_units.csv} & \texttt{pipeline/60}--\texttt{63\_imperfect\_*.R}\\
+Fig.~6 & none: drawn by hand in BioRender from literature dates; kept as the image \texttt{Fig\_6.png} & --- & ---\\
 Extended Data Fig.~1 & \texttt{Extended\_Data\_Fig\_1.R}, \texttt{lib/fig\_skeleton.R} & \texttt{skeleton\_sterile.rds}, \texttt{rescue\_sterile.rds}, \texttt{skeleton\_pathogenic\_help.rds}, \texttt{rescue\_pathogenic\_help.rds} & \texttt{pipeline/03\_select.R}\\
 Extended Data Fig.~3 & \texttt{Extended\_Data\_Fig\_3.R}, \texttt{lib/fig\_load\_balance.R} & as Fig.~3C and Extended Data Fig.~2C & \texttt{pipeline/20\_load\_balance.R}\\
 Extended Data Fig.~4 & \texttt{Extended\_Data\_Fig\_4.R} & \texttt{fig\_beta\_effero.rds} & \texttt{pipeline/45\_beta\_effero\_tradeoff.R} (from \texttt{fp\_big\_batch\_*.rds})\\

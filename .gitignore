@@ -24,6 +24,5 @@ docs/*.fls
 docs/*.fdb_latexmk
 docs/*.synctex.gz
 
-# the separately rendered halves of stacked figures; the hand-drawn timeline is an input and is kept
+# the separately rendered halves of stacked figures (Fig. 3, Extended Data Fig. 2, Supplementary Fig. 2)
 figures/parts/*
-!figures/parts/Fig_5_row2_timeline.png

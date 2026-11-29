@@ -38,7 +38,7 @@ open figures/              # 3. look at them (macOS; any file browser will do)
 
 Step 1 computes nothing; it only converts the shipped CSV files. Step 2 reads those data
 and draws Figs. 2 to 5, Extended Data Figs. 1 to 7 and Supplementary Figs. 1 to 3. Fig. 1
-(the model diagram) is drawn by hand and is kept as an image.
+(the model diagram) and Fig. 6 (the evolutionary timeline) are drawn by hand and are kept as images.
 
 To render one figure: `Rscript figure_scripts/Fig_2.R`.
 
@@ -70,8 +70,8 @@ contains. Each item, and its place:
   `scales` 1.4.0, `gtable` 0.3.6, `ggh4x` 0.3.1, `ggnewscale` 0.5.2, `ggrepel` 0.9.8,
   `viridisLite` 0.4.3, `MASS` 7.3.65.
 - **Python 3 with Pillow** (`pip install pillow`), used only to stack two separately
-  rendered rows into one image for Fig. 3, Fig. 5, Extended Data Fig. 2 and
-  Supplementary Fig. 2.
+  rendered rows into one image for Fig. 3, Extended Data Fig. 2 and Supplementary
+  Fig. 2.
 - About 1.5 GB of free disk space (the CSV files, plus the `.rds` copies step 1 makes).
 - A cluster is needed only to redo the expensive stages of [section 7](#7-the-pipeline-stage-by-stage).
   Everything in section 1 runs on a laptop.
@@ -88,10 +88,10 @@ make_figures.sh       step 2: all figures
 
 figure_scripts/       one script per figure, named as in the paper
 figures/              the rendered figures
-  main/                 Fig_1.png … Fig_5.png
+  main/                 Fig_1.png … Fig_6.png
   extended_data/        Extended_Data_Fig_1.png … _7.png
   supplementary_information/   Supplementary_Fig_1.png … _3.png
-  parts/                Fig_5_row2_timeline.png, the hand-drawn row of Fig. 5
+  parts/                the separately rendered rows of the three stacked figures (not under git)
 source_data/          small tables with the numbers behind some panels, written by the figure scripts
 
 lib/                  the model and the shared code
@@ -126,7 +126,8 @@ script in `pipeline/` that produced the data.
 | **Fig. 2** | efferocytosis knockout: what efferocytosis-based regulation of macrophages buys | `Fig_2.R` | `effero_knockout`, `effero_fg_extra`, `effero_fg_extra2` | `06`, `06b` |
 | **Fig. 3** | Tregs shift both attractors and widen the range of injury the tissue recovers from (sterile). A, B: phase portraits. C: load balance. | `Fig_3.R` | `skeleton_sterile`, `rescue_sterile`, `load_balance_sterile`†, `selected_big` | `03`, `20` |
 | **Fig. 4** | damage-matched comparison: with Tregs the host can afford a stronger ROS response at equal damage | `Fig_4.R` | `fig04_gated_units`, `fig04_damage_matched_gated`, `fig06_window_damage`, `fig04b_v3_trajectories`†, `selected_big` | `43`, `40`, `44`, `41` |
-| **Fig. 5** | probability of rescue against Treg stability and specificity (A, B); evolutionary timeline (C) | `Fig_5.R`, `Fig_5_assemble.py` | `fig05_switch_prob_cells`, `fig05_switch_prob_units`, `fig05_units_*`, `rescue_*`. Panel C is the hand-drawn `figures/parts/Fig_5_row2_timeline.png`. | `60`–`63` |
+| **Fig. 5** | probability of rescue against Treg stability and specificity | `Fig_5.R` | `fig05_switch_prob_cells`, `fig05_switch_prob_units`, `fig05_units_*`, `rescue_*` | `60`–`63` |
+| **Fig. 6** | proposed evolutionary window for the emergence of ancestral Tregs (timeline) | none: drawn by hand in BioRender from literature dates, `figures/main/Fig_6.png` | — | — |
 | **Extended Data Fig. 1** | attractor shifts and rescue gaps, sterile and pathogenic help | `Extended_Data_Fig_1.R` | `skeleton_*`, `rescue_*` (sterile, pathogenic help) | `03` |
 | **Extended Data Fig. 2** | as Fig. 3, for the pathogenic help branch | `Extended_Data_Fig_2.R` | `skeleton_pathogenic_help`, `rescue_pathogenic_help`, `load_balance_pathogenic_help`†, `selected_big` | `03`, `20` |
 | **Extended Data Fig. 3** | load balance when the Tregs-ON system has a single attractor | `Extended_Data_Fig_3.R` | `load_balance_*`†, `selected_big` | `20` |
