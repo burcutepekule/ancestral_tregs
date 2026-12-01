@@ -73,7 +73,7 @@ size, and the section that describes it. Table~\ref{tab:fig-script-data}
 \begin{tabularx}{\linewidth}{@{}l L L L l@{}}
 \toprule
 Figure & Content & Population & $N$ & Section\\\midrule
-Fig.~2 & efferocytosis knockout & ungated draw of (kinetic vector, $\bros$, $r_P$) units, 8 arms, 21 initial conditions each & 10{,}500 units; C: 2{,}537 sterile (unit, $K_g$) pairs from 629 units; D, E: 3{,}294 pathogenic pairs from 836 units; F, G: 1{,}228 units (836 production, 392 additional), 180{,}515 (unit, $e$, $K_g$) pairs & \ref{sec:fig1}\\
+Fig.~2 & efferocytosis-driven regulation knockout & ungated draw of (kinetic vector, $\bros$, $r_P$) units, 14 arms, 21 initial conditions each & 10{,}500 units; C: 2{,}537 sterile (unit, $K_g$) pairs from 629 units; D, E: 3{,}294 pathogenic pairs from 836 units; F, G: 1{,}649 units (836 production, 813 additional), 242{,}400 (unit, $e$, $K_g$) pairs & \ref{sec:fig1}\\
 Figs.~3A, 3B; Extended Data Figs.~2A, 2B & Tregs shift both attractors and widen the range of recoverable injury & A, B: the two example sterile help combinations (one bistable, one ON\_mono) of the gated sterile branch; C, D: the two example pathogenic help combinations (one bistable, one ON\_mono) of the gated pathogenic help branch & 4 combinations, 10 initial conditions each & \ref{sec:fig3}\\
 Fig.~3C; Extended Data Fig.~2C & load balance, bistable class & gated bistable Treg-help combinations, rescue gap above a minimum & 442 sterile, 180 pathogenic help (20 drawn per branch) & \ref{sec:fig4}\\
 Fig.~4 & damage-matched comparison & every gated pathogenic combination in which the pathogen persists without Tregs, no condition on the Treg effect; 3 initial conditions & 75{,}000 drawn, 52{,}010 run, 8{,}789 pass the filter (every panel); B, C: 1{,}000; D: one unit & \ref{sec:fig6}\\
@@ -91,23 +91,25 @@ Supplementary Fig.~3 & Treg treatments where Tregs harm & gated harm combination
 \end{table}
 
 %% ===========================================================================
-\section{Generation of Fig.~2: efferocytosis knockout}
+\section{Generation of Fig.~2: the efferocytosis-driven regulation knockout}
 \label{sec:fig1}
 
 %% ===========================================================================
-%% fig01.tex -- Figure 2: the efferocytosis knockout
-%% Code:  pipeline/06_effero_knockout.R  (data)   figure_scripts/Fig_2.R  (figure)
-%% Every number below was recomputed on 2026-10-01 from ./data/effero_knockout.rds
-%% by figure_scripts/Fig_2.R and is stored in ./source_data/Fig_2_numbers.csv
-%% (quantity,value), ./source_data/Fig_2_panelCDE.csv and
-%% ./source_data/Fig_2_panelFG.csv. Comments "% from: <quantity>" name the row.
+%% fig01.tex -- Figure 2: the efferocytosis-driven regulation knockout
+%% Code:  pipeline/06_effero_knockout.R (intact arms) and
+%%        pipeline/06c_taueff_knockout.R (knockout arm)   paper_fig_02.R  (figure)
+%% Every number below was recomputed on 2026-12-01 from ./data/effero_knockout.rds
+%% and ./data/taueff_knockout.rds by paper_fig_02.R and is stored in
+%% ./data/paper_fig_02_numbers.csv (quantity,value),
+%% ./data/paper_fig_02_panelCDE.csv and ./data/paper_fig_02_panelFG.csv.
+%% Comments "% from: <quantity>" name the row.
 %% ===========================================================================
 
 %% ---- from docs/methods_parts/fig01.tex, lines 12-424
-The main parameter sweep switches only regulatory T cells on and off; efferocytic
-clearance is present in every one of its integrations. Fig.~2 asks what the
-system does when clearance is removed, and therefore rests on a separate
-experiment in which an efferocytosis knockout arm is integrated next to the intact
+The main parameter sweep switches only regulatory T cells on and off; the
+efferocytosis-driven regulation of macrophages is present in every one of its
+integrations. Fig.~2 asks what the system does when that regulation is removed, and
+therefore rests on a separate experiment in which a knockout arm is integrated next to the intact
 model. The model equations are those of Section~\ref{M-sec:model} of the Methods; only the elements
 specific to this experiment are defined here. Regulatory T cells are inactive in
 every integration of this experiment ($\theta = 0$).
@@ -115,27 +117,37 @@ every integration of this experiment ($\theta = 0$).
 \subsection{The knockout}
 \label{sec:fig1-ko}
 
-In the model, efferocytic clearance enters through the load-dependent clearance rate
-$g(L)$ of Eq.~\ref{M-eq:g} of the Methods ($a_0 = 0.0045$, $a_{\mathrm{floor}} = 0.0002$, $n_g = 4$;
-Table~\ref{M-tab:core-const} of the Methods), and $g$ appears in
-exactly three terms: the clearance of apoptotic cells, $g\,(M_0+M_1)\,E_a$; the
-clearance of necrotic cells, $g\,(M_0+M_1)\,E_n$; and the efferocytosis-driven
+In the model, efferocytosis contributes in two distinct ways, both carried by the
+load-dependent clearance rate $g(L)$ of Eq.~\ref{M-eq:g} of the Methods ($a_0 = 0.0045$,
+$a_{\mathrm{floor}} = 0.0002$, $n_g = 4$; Table~\ref{M-tab:core-const} of the Methods). Two terms remove debris -- the clearance of
+apoptotic cells, $g\,(M_0+M_1)\,E_a$, and the clearance of necrotic cells,
+$g\,(M_0+M_1)\,E_n$ -- and one term regulates macrophages: the efferocytosis-driven
 reversion of activated macrophages, $\tau_{\mathrm{eff}}\, g\, E_a M_1$ (an M1-to-M0
-flux). The knockout multiplies $g$ by a factor $\varepsilon_{\mathrm{KO}} \in \{0,1\}$
-($\varepsilon_{\mathrm{KO}}=1$ intact, $0$ knockout; \texttt{eff\_ko} in
-\texttt{lib/skeleton\_defs.R}) and changes nothing else. Under knockout
-$g \equiv 0$, so all three terms vanish together; the floor $a_{\mathrm{floor}}$ is
-removed as well, i.e.\ there is no residual clearance. Because $g$ is then identically
-zero, the knockout arm does not depend on $K_g$.
+flux).
 
-The knockout is deliberately not implemented as $a_0 = a_{\mathrm{floor}} = 0$. The
-normalizing constants of the apoptotic and necrotic pools are defined from the
-intact clearance rate $a_0$ (Eq.~\ref{M-eq:KEaKEn} of the Methods),
-and the danger-signal production term contains $f_{E_n} = E_n/(K_{E_n} + E_n)$.
-Setting $a_0 = 0$ would send $K_{E_n} \to \infty$ and $f_{E_n} \to 0$, i.e.\ it
-would also switch off danger-signal production from necrotic debris, which is a
-different perturbation. In the knockout used here $K_{E_a}$ and $K_{E_n}$ keep
-their intact values, and only removal by efferocytosis is abolished.
+The knockout used here isolates the second of these. It sets
+$\tau_{\mathrm{eff}} = 0$ (\texttt{tau\_eff} in \texttt{lib/skeleton\_defs.R}) and
+changes nothing else. The rate $g(L)$ is left intact, so both clearance terms keep
+their intact values and debris removal is unaffected. Because $\tau_{\mathrm{eff}}$
+enters the right-hand side in this one term only, the knockout removes the
+regulatory feedback and nothing besides it.
+
+Two consequences follow. First, unlike a knockout of $g$, the knockout arm still
+depends on $K_g$, and is therefore integrated at every $K_g$ of the grid alongside
+the intact arm. Second, clearance still saturates as $L$ approaches and exceeds
+$K_g$, so the progressive loss of clearance capacity under a heavy debris load
+(overwhelmed efferocytosis) is present in both arms, and any difference between
+them is attributable to the macrophage feedback alone.
+
+The knockout is deliberately not implemented as $g \equiv 0$, nor as
+$a_0 = a_{\mathrm{floor}} = 0$. Removing $g$ would abolish all three terms at once
+and so confound the regulatory feedback with debris removal. Setting $a_0 = 0$ would
+do the same and more: the normalizing constants of the apoptotic and necrotic pools
+are defined from the intact clearance rate $a_0$ (Eq.~\ref{M-eq:KEaKEn} of the Methods), and the danger-signal production
+term contains $f_{E_n} = E_n/(K_{E_n} + E_n)$, so $a_0 = 0$ would send
+$K_{E_n} \to \infty$ and $f_{E_n} \to 0$, switching off danger-signal production
+from necrotic debris as well. Under the $\tau_{\mathrm{eff}} = 0$ knockout,
+$K_{E_a}$, $K_{E_n}$ and $f_{E_n}$ all keep their intact values.
 
 \subsection{Sampling design}
 \label{sec:fig1-design}
@@ -166,14 +178,17 @@ The sample was drawn from the raw grid, not from combinations already found to b
 bistable, so that units whose low-burden state could be destroyed by the knockout
 are not removed before the experiment.
 
-Each unit is integrated under eight \emph{arms}: efferocytosis intact
-($\varepsilon_{\mathrm{KO}} = 1$) at each of the seven half-saturation loads
+Each unit is integrated under fourteen \emph{arms}: the efferocytosis-driven
+reversion intact at each of the seven half-saturation loads
 $K_g \in \{15, 20, 25, 30, 35, 40, 45\}$, and the knockout
-($\varepsilon_{\mathrm{KO}} = 0$). We call one unit at one $K_g$ with efferocytosis ON a
+($\tau_{\mathrm{eff}} = 0$) at each of the same seven loads. Unlike a knockout of
+$g$, the knockout arm still depends on $K_g$, so it is integrated at every load
+rather than once. We call one unit at one $K_g$ with regulation ON a
 \emph{(unit, $K_g$) pair} (73,500 in total: 10,500 sterile, 63,000 pathogenic) and one unit
-under the knockout a \emph{knockout system} (10,500). A pair is judged on its
-efferocytosis-ON line only; the knockout line of the same unit is shown next to it but
-plays no part in the selection.
+under the knockout at one $K_g$ a \emph{knockout system} (73,500 in total: 10,500
+sterile, 63,000 pathogenic). A pair is judged on its regulation-ON line only; the
+knockout line of the same (unit, $K_g$) pair is shown next to it but plays no part in
+the selection.
 % from: systems_sterile, systems_pathogenic, ko_lines_sterile, ko_lines_pathogenic
 
 \paragraph{Initial conditions.} Each arm is integrated from the 21 initial conditions
@@ -184,7 +199,7 @@ and all other states zero ($E_a = M_1 = R = T_r = D = S = C_{LP} = 0$). In the p
 branch the pathogen is seeded as $P_L(0) = 500$, $P_{LP}(0) = 10$; in the sterile
 branch $P_L(0) = P_{LP}(0) = 0$. One unit under one arm, over the 21 initial
 conditions, is a \emph{line}; the experiment comprises
-$10{,}500 \times 8 \times 21 = 1{,}764{,}000$ integrations.
+$10{,}500 \times 14 \times 21 = 3{,}087{,}000$ integrations.
 
 \paragraph{Solver and horizon.} Each integration uses \texttt{deSolve::ode} with method
 \texttt{lsodar}, absolute tolerance $10^{-14}$, relative
@@ -196,18 +211,24 @@ $P_L = P_{LP} = 0$. The right-hand side evaluates on $\max(y, 0)$ componentwise.
 stored \emph{final state} of an integration is the state at $t = 12{,}000$; it is not a
 time average, and no convergence test or fixed-point refinement is applied to it.
 An integration that raised an error or stopped before $t = 12{,}000$ produced no
-record. We re-integrated three units (504 integrations, including one of the two
-failures below) with the pipeline script and reproduced every stored final state to
-within $3\times10^{-12}$ in absolute value, and reproduced the failure.
+record. We re-integrated three units with \texttt{pipeline/06\_effero\_knockout.R}
+(504 integrations: three units over the eight arms of that script and the 21 initial
+conditions, including one of the failures below) and reproduced every stored final
+state to within $3\times10^{-12}$ in absolute value, and reproduced the failure.
 
-\paragraph{Integration outcomes.} Of the $1{,}764{,}000$ integrations, 2 did not reach
-$t = 12{,}000$ (pathogenic, intact $K_g = 20$ and $K_g = 25$) and 3 returned a
-non-finite final state (pathogenic, intact $K_g = 35, 40, 45$). All five are dropped,
-leaving $1{,}763{,}995$ final states; five pathogenic efferocytosis-ON lines therefore have 20
-rather than 21 final states, and every knockout line and every sterile line is
-complete.
-% from: rows_expected 1764000, rows_read 1763998, rows_missing 2, rows_nonfinite 3,
-% rows_used 1763995, systems_pathogenic_lines_lt21 5, ko_lines_*_lt21 0, systems_sterile_lines_lt21 0
+\paragraph{Integration outcomes.} Of the $3{,}087{,}000$ integrations, 5 produced no
+record because they stopped before $t = 12{,}000$ (2 in the intact arm, pathogenic,
+$K_g = 20$ and $K_g = 25$; 3 in the knockout arm) and 8 returned a non-finite final
+state (3 in the intact arm, pathogenic, $K_g = 35, 40, 45$; 5 in the knockout arm).
+All 13 are dropped, leaving $3{,}086{,}987$ final states. Five pathogenic
+regulation-ON lines therefore have 20 rather than 21 final states and every sterile
+regulation-ON line is complete; on the knockout side 3 sterile and 4 pathogenic lines
+are short of 21. The eighth arm of \texttt{pipeline/06\_effero\_knockout.R} --- the
+$g \equiv 0$ knockout of the earlier version of this experiment, which the
+$\tau_{\mathrm{eff}} = 0$ arm replaces --- is read and discarded ($220{,}500$ rows).
+% from: rows_expected 3087000, rows_read 3307495, rows_missing 13, rows_nonfinite 8,
+% rows_used 3086987, rows_dropped_eff_ko_arm 220500, systems_pathogenic_lines_lt21 5,
+% systems_sterile_lines_lt21 0, ko_lines_sterile_lt21 3, ko_lines_pathogenic_lt21 4
 
 \subsection{Low-burden basin in this experiment: a final-state criterion}
 \label{sec:fig1-basin}
@@ -232,18 +253,29 @@ classified by where it is at that time. Where the figure says ``attractor'' it r
 to these final states.
 
 Applied to the data, the criterion gives the following (Table~\ref{tab:fig01-counts}).
-No knockout line has a low-burden basin: the largest spread of a knockout line is
-$0.056$ burden units in the sterile branch and $0.00024$ in the pathogenic branch,
-i.e.\ under knockout the 21 initial conditions end, to within these spreads, in a
-single final state.
-% from: ko_lines_sterile_gap_gt_cut 0, ko_lines_pathogenic_gap_gt_cut 0,
-% ko_lines_sterile_gap_max 0.05583, ko_lines_pathogenic_gap_max 0.000238
-With efferocytosis ON, $2{,}537$ of $10{,}500$ sterile (unit, $K_g$) pairs (24.2\%; from 629
+With regulation ON, $2{,}537$ of $10{,}500$ sterile (unit, $K_g$) pairs (24.2\%; from 629
 of $1{,}500$ units) and $3{,}294$ of $63{,}000$ pathogenic pairs (5.2\%; from 836 of
 $9{,}000$ units) have a low-burden basin; the fraction depends on $K_g$
 (Table~\ref{tab:fig01-kg}). The median spread of the qualifying pairs is 33.9
 (sterile) and 25.7 (pathogenic) burden units.
 % from: systems_*_gap_gt_cut, units_*_with_gap_any_Kg, gap_median_*_kept, frac_*_gap_gt_cut_KgNN
+
+Removing the regulation does not abolish the low-burden basin outright. Of the
+$73{,}500$ knockout systems, $959$ of the $10{,}500$ sterile (9.1\%) and $1{,}195$ of
+the $63{,}000$ pathogenic (1.9\%) still span more than 20 burden units, $2{,}154$ in
+all, and the largest spread of a knockout line is $67.80$ burden units in the sterile
+branch and $66.02$ in the pathogenic branch. The knockout therefore cuts the share of
+sterile systems with a low-burden basin from 24.2\% to 9.1\%, not to zero. This is a
+property of the knockout used here rather than of efferocytosis as a whole: clearance
+is intact in both arms, so the knockout arm can still support two final states, and
+panels C--E consequently draw it as two groups rather than one
+(Section~\ref{sec:fig1-CDE}). Where the knockout line does keep two states, the test
+above says only that they are more than 20 burden units apart, not that either of them
+is the state the intact arm reaches; in the panel-A example they are both high-burden
+states (Section~\ref{sec:fig1-AB}).
+% from: ko_lines_sterile 10500, ko_lines_pathogenic 63000, ko_lines_sterile_gap_gt_cut 959,
+% ko_lines_pathogenic_gap_gt_cut 1195, ko_lines_sterile_gap_max 67.79537,
+% ko_lines_pathogenic_gap_max 66.02314
 
 In the sterile branch the low-burden final state of every qualifying pair has
 the higher epithelial health ($100\%$). In the pathogenic branch the total burden mixes
@@ -258,36 +290,41 @@ about half of the pairs is obtained with more pathogen than the high-burden stat
 \begin{table}[H]
 \centering
 \caption{Counts at every step of Fig.~2. A system is a unit under one arm; a
-(unit, $K_g$) pair is a unit at one $K_g$ with efferocytosis ON. ``Spread'' is
-$\max_e b_e - \min_e b_e$ over the line's finite final states.}
+(unit, $K_g$) pair is a unit at one $K_g$ with regulation ON. ``Spread'' is
+$\max_e b_e - \min_e b_e$ over the line's finite final states. The 13 lost
+integrations are not recorded per branch, so they are given as totals.}
 \label{tab:fig01-counts}
 \begin{tabular}{lrrr}
 \toprule
  & sterile & pathogenic & total \\
 \midrule
 units drawn & 1{,}500 & 9{,}000 & 10{,}500 \\
-integrations ($\text{units}\times 8\times 21$) & 252{,}000 & 1{,}512{,}000 & 1{,}764{,}000 \\
-\quad did not reach $t = 12{,}000$ & 0 & 2 & 2 \\
-\quad non-finite final state & 0 & 3 & 3 \\
-final states used & 252{,}000 & 1{,}511{,}995 & 1{,}763{,}995 \\
-(unit, $K_g$) pairs, efferocytosis ON & 10{,}500 & 63{,}000 & 73{,}500 \\
+integrations ($\text{units}\times 14\times 21$) & 441{,}000 & 2{,}646{,}000 & 3{,}087{,}000 \\
+\quad did not reach $t = 12{,}000$ & \multicolumn{3}{r}{5} \\
+\quad non-finite final state & \multicolumn{3}{r}{8} \\
+final states used & \multicolumn{3}{r}{3{,}086{,}987} \\
+(unit, $K_g$) pairs, regulation ON & 10{,}500 & 63{,}000 & 73{,}500 \\
+\quad lines with fewer than 21 final states & 0 & 5 & 5 \\
 \quad with spread $> 20$ (C, D, E) & 2{,}537 & 3{,}294 & 5{,}831 \\
 \quad units with spread $> 20$ at $\geq 1$ $K_g$ & 629 & 836 & 1{,}465 \\
-knockout systems & 1{,}500 & 9{,}000 & 10{,}500 \\
-\quad with spread $> 20$ & 0 & 0 & 0 \\
-example candidates (A, B) & 2{,}537 & -- & \\
-(unit, $e$, $K_g$) pairs in F, G, production draw & -- & 122{,}891 & \\
-\quad with the additional draws (Section~\ref{sec:fig1-FG}) & -- & 180{,}515 & \\
+knockout systems & 10{,}500 & 63{,}000 & 73{,}500 \\
+\quad lines with fewer than 21 final states & 3 & 4 & 7 \\
+\quad with spread $> 20$ & 959 & 1{,}195 & 2{,}154 \\
+\quad largest spread & 67.80 & 66.02 & \\
+example candidates (A, B) & 214 & -- & \\
+(unit, $e$, $K_g$) pairs in F, G, production draw & -- & 122{,}889 & \\
+\quad with the additional draws (Section~\ref{sec:fig1-FG}) & -- & 242{,}400 & \\
 \bottomrule
 \end{tabular}
-% from: Fig_2_numbers.csv (rows_*, systems_*, units_*, ko_lines_*,
-% example_candidates_sterile, FG_pairs). 122,891 = 836 x 7 x 21 - 1 (one intact final
-% state of a qualifying unit is among the five dropped); 180,515 = 1,228 x 7 x 21 - 1.
+% from: paper_fig_02_numbers.csv (rows_*, systems_*, units_*, ko_lines_*,
+% example_candidates_sterile, FG_pairs). 122,889 = 836 x 7 x 21 - 3 (one intact final
+% state of a qualifying unit is among the 13 lost and two further pairs lack their
+% knockout counterpart); 242,400 = 1,649 x 7 x 21 - 3, the same three pairs.
 \end{table}
 
 \begin{table}[H]
 \centering
-\caption{Fraction of (unit, $K_g$) pairs whose efferocytosis-ON line has a low-burden basin (spread $> 20$), by
+\caption{Fraction of (unit, $K_g$) pairs whose regulation-ON line has a low-burden basin (spread $> 20$), by
 $K_g$, ungated (1{,}500 sterile and 9{,}000 pathogenic units at every $K_g$). Not
 plotted in Fig.~2; it gives the composition of panels C--E by $K_g$.}
 \label{tab:fig01-kg}
@@ -305,133 +342,176 @@ pathogenic (\%) & 1.0 & 2.8 & 5.0 & 6.8 & 8.0 & 7.5 & 5.5 \\
 \subsection{Panels A and B: one example system}
 \label{sec:fig1-AB}
 
-\emph{Choice.} Candidates are sterile (unit, $K_g$) pairs whose efferocytosis-ON line has a
-low-burden basin and whose knockout line has none; there are 2{,}537, i.e.\ every
-sterile qualifying pair.
-The candidate with the largest spread of final burdens is shown: kinetic grid 5,
-row 1321, $\beta_r = 0.0065$, $K_g = 20$, $r_P = 0$ (spread 74.8 burden units).
-% from: example_candidates_sterile, ex_batch, ex_row_ind, ex_beta_ros, ex_Kg, ex_spread_comp
-Its kinetic parameters are listed in \texttt{source\_data/Fig\_2\_numbers.csv}
+\emph{Choice.} Candidates are sterile (unit, $K_g$) pairs that satisfy three
+conditions (\texttt{paper\_fig\_02.R}). The regulation-ON line has a low-burden basin
+(Eq.~\ref{eq:fig01-gap}). The knockout line has none, so its 21 final states span at
+most 20 burden units. And the knockout line nevertheless has two distinguishable final
+states --- its spread exceeds $\texttt{OFF\_CUT} = 10$ burden units --- of which the
+higher-health one is still a high-burden state, its $E_h$ staying below
+$\texttt{OFF\_HI\_MAX} = 40$. The last condition is what makes the example show the
+low-burden state destroyed rather than merely moved: without it the search could
+return a system whose knockout arm keeps a state the intact arm would also call
+low-burden. There are 214 such candidates.
+The candidate with the largest spread of final burdens is shown: kinetic grid 3,
+row 893 (\texttt{uid} 901), $\beta_r = 0.0075$, $K_g = 25$, $r_P = 0$ (spread 61.86
+burden units).
+% from: example_candidates_sterile 214, ex_batch 3, ex_row_ind 893, ex_uid 901,
+% ex_beta_ros 0.0075, ex_Kg 25, ex_spread_comp 61.863
+Its kinetic parameters are listed in \texttt{data/paper\_fig\_02\_numbers.csv}
 (\texttt{ex\_par\_*}).
 
-\emph{Integration.} The example is re-integrated by \texttt{figure\_scripts/Fig\_2.R} under
-both arms (intact at $K_g = 20$, and knockout), with the solver settings above but
+\emph{Integration.} The example is re-integrated by \texttt{paper\_fig\_02.R} under
+both arms (intact and knockout, both at $K_g = 25$), with the solver settings above but
 only to $t = 4{,}000$, with output every 2 time units; panel A uses the 8 initial
 conditions $e \in \{2, 16, 30, 44, 58, 72, 86, 97\}$, panel B the 80 equally spaced
 $e \in [1, 99]$. The horizon is therefore shorter than the $t = 12{,}000$ of the stored
-data. For this example the difference is immaterial: the intact final states at
-$t = 4{,}000$ ($E_h = 89.30$ and $14.48$) equal the stored $t = 12{,}000$ values to
-the printed precision, the knockout final state differs by $0.009$ in $E_h$
-($12.285$ against $12.275$), and over the last 100 time units $|dE_h/dt| \le 4\times10^{-6}$
-on every panel-A trajectory.
+data. For this example the difference is immaterial: the two regulation-ON final states
+at $t = 4{,}000$ ($E_h = 71.806$ and $9.944$) and the high-burden knockout final state
+($E_h = 6.486$) equal the stored $t = 12{,}000$ values to every stored digit, and the
+largest change in $E_h$ over the last 100 time units of any panel-A trajectory is 0 to
+the stored precision.
 % from: ex_t4000_loE_Eh, ex_t4000_hiE_Eh, ex_t12000_on_Eh_max/min, ex_t4000_ofE_Eh,
-% ex_t12000_ko_Eh_min/max, ex_t4000_A_max_dEh_dt_last100 3.6e-6
+% ex_t12000_ko_Eh_min/max, ex_t4000_A_max_dEh_dt_last100 0
 
-\emph{Classification.} A panel-A/B integration is assigned to the low-burden basin
-if its final $E_h$ exceeds the threshold $\Theta$, the midpoint between the smallest
-and the largest final $E_h$ of the 16 panel-A integrations (8 intact, 8 knockout):
-$\Theta = (12.28 + 89.30)/2 = 50.79$.
-% from: ex_t4000_THR, ex_t4000_ends_Eh_min/max
+\emph{Classification.} Two thresholds are used. The first, $\Theta$, is the midpoint
+between the smallest and the largest final $E_h$ of the 16 panel-A integrations
+(8 intact, 8 knockout): $\Theta = (6.486 + 71.806)/2 = 39.146$. A regulation-ON
+integration is assigned to the low-burden basin if its final $E_h$ exceeds $\Theta$.
+The second, $\texttt{THR\_OFF}$, separates the knockout arm's own two final states and
+is the midpoint of the range of the eight knockout endpoints,
+$\texttt{THR\_OFF} = (6.486 + 24.960)/2 = 15.72$. The knockout integrations are split
+against $\texttt{THR\_OFF}$ rather than $\Theta$, because both of the knockout's states
+lie below $\Theta$ and $\Theta$ cannot tell them apart; this threshold is introduced by
+\texttt{paper\_fig\_02.R} and is used only in panels A and B.
+% from: ex_t4000_THR, ex_t4000_ends_Eh_min/max, ex_t12000_ko_Eh_min/max
 In panel A, 4 of 8 intact integrations ($e = 58, 72, 86, 97$) end above $\Theta$ and
-0 of 8 knockout integrations do. In panel B, 37 of the 80 intact integrations
-(all $e \ge 54.34$) end above $\Theta$ and 43 below, with a single switch along the line;
-the boundary drawn is the midpoint between the last $e$ below and the first above,
-$e = 53.72$. All 80 knockout integrations end below $\Theta$.
-% from: ex_t4000_A_on_n_lower 4, ex_t4000_A_off_n_lower 0, ex_B_on_n_lower 37,
-% ex_B_on_n_higher 43, ex_B_on_monotone TRUE, ex_B_on_boundary 53.72, ex_B_off_n_lower 0
+0 of 8 knockout integrations do; against $\texttt{THR\_OFF}$ the knockout integrations
+from the same four initial conditions ($e = 58, 72, 86, 97$) end at the knockout's
+lower-burden state, so both arms switch at the same four initial conditions. In panel
+B, 42 of the 80 intact integrations end above $\Theta$ and 38 below, with a single
+switch along the line; the boundary drawn is the midpoint between the last $e$ below
+and the first above, $e = 47.52$. The 80 knockout integrations split 40 above
+$\texttt{THR\_OFF}$ and 40 below, and the boundary drawn on that row is the midpoint
+between the last $e$ at the high-burden state and the first at the lower-burden one.
+% from: ex_t4000_A_on_n_lower 4, ex_t4000_A_off_n_lower 0, ex_t4000_A_on_eh0_low,
+% ex_t4000_A_off_eh0_low (both "58;72;86;97"), ex_B_on_n_lower 42, ex_B_on_n_higher 38,
+% ex_B_on_monotone TRUE, ex_B_on_boundary 47.519, ex_B_off_n_lower 40, ex_B_off_n_higher 40
 The stored line of the same system ($t = 12{,}000$, 21 initial conditions) switches
-between $e = 49.5$ and $e = 54.45$, consistent with this boundary.
-% from: ex_t12000_on_last_higher_Eh0, ex_t12000_on_first_lower_Eh0
+between $e = 44.55$ and $e = 49.5$, consistent with this boundary.
+% from: ex_t12000_on_last_higher_Eh0 44.55, ex_t12000_on_first_lower_Eh0 49.5
 
 \begin{table}[H]
 \centering
-\caption{Panel A/B example (grid 5, row 1321; $\beta_r = 0.0065$, $K_g = 20$,
-sterile): final states of the panel-A integrations at $t = 4{,}000$.}
+\caption{Panel A/B example (grid 3, row 893; $\beta_r = 0.0075$, $K_g = 25$,
+sterile): final states of the panel-A integrations at $t = 4{,}000$. The knockout line
+holds a second, lower-burden final state as well, reached from $e \ge 58$ and marked in
+panel A; it is $E_h = 24.96$ in the stored $t = 12{,}000$ line and its $M_1$ is not
+among the exported quantities.}
 \label{tab:fig01-example}
 \begin{tabular}{llrr}
 \toprule
 marker in A & integration & $E_h$ & $M_1$ \\
 \midrule
-low-burden, efferocytosis ON  & intact, $e = 97$   & 89.30 & 1.15 \\
-high-burden, efferocytosis ON & intact, $e = 2$    & 14.48 & 56.70 \\
-high-burden, efferocytosis OFF & knockout, $e = 2$ & 12.28 & 68.54 \\
+low-burden, regulation ON   & intact, $e = 97$   & 71.806 & 1.524 \\
+high-burden, regulation ON  & intact, $e = 2$    & 9.944 & 35.161 \\
+high-burden, regulation OFF & knockout, $e = 2$  & 6.486 & 55.977 \\
 \bottomrule
 \end{tabular}
-% from: ex_t4000_loE_*, ex_t4000_hiE_*, ex_t4000_ofE_*
+% from: ex_t4000_loE_*, ex_t4000_hiE_*, ex_t4000_ofE_*; ex_t12000_ko_Eh_max 24.9596
 \end{table}
 
 \subsection{Panels C, D, E: where the final states lie}
 \label{sec:fig1-CDE}
 
-\emph{Population.} Every (unit, $K_g$) pair whose efferocytosis-ON line has a
+\emph{Population.} Every (unit, $K_g$) pair whose regulation-ON line has a
 low-burden basin (Eq.~\ref{eq:fig01-gap}), with the same 20-unit rule in both
 branches: 2{,}537 sterile pairs from 629 units (C) and 3{,}294 pathogenic pairs from
 836 units (D, E). No further filter is applied.
 % from: panelC_n_systems, panelC_n_units, panelD_n_systems, panelD_n_units
 
-\emph{Plotted points.} Each pair contributes three points: its low-burden ON final
-state (``ON low-burden''), its high-burden ON final state (``ON high-burden''), and the
-knockout outcome of the same unit (``OFF''). The knockout outcome is the mean of the
-unit's 21 knockout final states; for the units in these panels those 21 states
-differ by at most $9.3\times10^{-4}$ (sterile) and $1.5\times10^{-4}$ (pathogenic) in
-$E_h$, so the mean is the common final state. Because a unit can qualify at several
-$K_g$, its knockout point is repeated once per qualifying $K_g$, so each group has the
-same $n$ as the number of pairs. Every qualifying unit has a knockout line, so no
-pair lacks its OFF point.
-% from: panelC_ko_range_Eh_max 0.00093, panelD_ko_range_Eh_max 0.00015, panel*_off_missing 0
+\emph{Plotted points.} Each pair contributes four points, two per arm, so the panels
+show four groups. From the regulation-ON line: the low-burden final state (``ON
+low-burden'', blue) and the high-burden final state (``ON high-burden'', red). From the
+knockout line of the same unit \emph{at the same} $K_g$: its lowest-burden final state
+(``OFF low-burden'', green) and its highest-burden final state (``OFF high-burden'',
+black). No mean is taken over the knockout line. The two OFF points are built exactly
+as the two ON points are, so that the lower-burden group of one arm is plotted against
+the lower-burden group of the other; where a knockout line settles on a single state
+the two OFF points coincide, just as the two ON points coincide for a line that is not
+bistable. The knockout line's 21 final states lie more than $\texttt{OFF\_CUT} = 10$
+burden units apart in $6{,}099$ of the $73{,}500$ systems. Because a unit can qualify at
+several $K_g$, it contributes one set of four points per qualifying $K_g$, so each group
+has the same $n$ as the number of pairs, and no pair lacks its OFF points. The widest
+knockout line drawn spans 67.80 in $E_h$ in panel C and 47.71 in panels D and E (66.02
+in total burden).
+% from: panel*_off_missing 0, panelC_ko_range_Eh_max 67.795, panelD/E_ko_range_Eh_max
+% 47.709, panelD/E_ko_gap_comp_max 66.023; the 6,099 count is the "C/D/E off groups"
+% line of the Fig. 2 run log (logs_figures/Fig_2.log), not an exported quantity
 Panel C (sterile) and D (pathogenic) are in the $(E_h, M_1)$ plane, panel E
 (pathogenic) in the $(E_h, P_{LP})$ plane.
 
 \emph{Axes.} A first window for each panel spans the 0.5\% to 99.5\% quantiles of all
-three groups' coordinates, widened by 6\% of that span on each side and clipped to
+four groups' coordinates, widened by 6\% of that span on each side and clipped to
 $[0, 100]$ ($E_h$, $M_1$, $P_{LP}$). On a kernel density surface over that window (as in
-the next paragraph), the 90\% region of a group can break into separate islands; the
-island that contains the group's median is its \emph{main island} (if no island
-contains the median, the largest one). The window is then narrowed to the bounding
-box of the three groups' main islands, again widened by 6\% of its span on each side
-and clipped to $[0, 100]$. This gives $E_h \in [0, 100]$, $M_1 \in [0, 100]$ (C);
-$E_h \in [0, 95.2]$, $M_1 \in [0, 100]$ (D); $E_h \in [0, 93.1]$, $P_{LP} \in [0, 58.7]$ (E).
+the next paragraph), the outermost density region of a group can break into separate
+islands; the island that contains the group's median is its \emph{main island} (if no
+island contains the median, the largest one). The window is then narrowed to the
+bounding box of the four groups' main islands, again widened by 6\% of its span on each
+side and clipped to $[0, 100]$. This gives $E_h \in [0, 100]$, $M_1 \in [0, 100]$ (C);
+$E_h \in [0, 82.7]$, $M_1 \in [0, 100]$ (D); $E_h \in [0, 84.6]$, $P_{LP} \in [0, 27.5]$ (E).
 (\texttt{ZOOM\_MAIN=0} keeps the first window and draws every island.)
-% from: Fig_2_panelCDE.csv xlim_*, ylim_*
+% from: paper_fig_02_panelCDE.csv xlim_*, ylim_*
 
-\emph{Density bands.} Each group is drawn as nested highest-density regions of a
+\emph{Density contours.} Each group is drawn as one highest-density contour of a
 bivariate Gaussian kernel density estimate (\texttt{MASS::kde2d}, default
 bandwidth, $120\times120$ grid over the window extended by 10\% on each side). The
 region enclosing a fraction $p$ of the group is bounded by the density contour at
-the $(1-p)$ quantile of the estimated density evaluated at the group's own points,
-for $p = 0.90, 0.70, 0.50, 0.25$ (lighter to darker fill); the $p = 0.90$ contour is
-also outlined. Only a group's main island is drawn: of the polygons of its four
-bands, those that contain the group's median or whose centroid lies inside the
-$p = 0.90$ island that contains the median; stray lobes are omitted. Because each
-group's bands are defined by its own mass, groups of different spread are comparable.
+the $(1-p)$ quantile of the estimated density evaluated at the group's own points. The
+levels are $\texttt{HDR\_P} = 0.60, 0.45, 0.30, 0.15$, but only the outermost,
+$p = 0.60$, is drawn, and it is drawn as a contour line rather than as a fill
+(\texttt{CDE\_STYLE=outline}, the default): with four overlapping groups the fills mix
+colors and the inner levels add nothing the outer line does not already carry.
+(\texttt{CDE\_STYLE=fill} restores the nested filled bands at all four levels;
+\texttt{CDE\_STYLE=marginal} moves the distributions to strips on the axes.) Only a
+group's main island is drawn: of the polygons of the contour, those that contain the
+group's median or whose centroid lies inside the island that contains the median;
+stray lobes are omitted. Because each group's contour is defined by its own mass,
+groups of different spread are comparable.
 
-\emph{Markers.} Diamonds mark density modes, not medians. On the same kernel surface,
-candidate peaks are interior grid cells not lower than any of their 8 neighbors, with height
-at least 5\% of the highest peak and more than 0.12 apart (Euclidean distance in
-coordinates scaled by the window width in each axis) from every higher retained
-peak. Every point of the group is assigned to its nearest candidate peak (same scaled
-distance), and the share of points so assigned is the peak's \emph{mass}. Peaks with
-mass $\ge 0.25$ are retained; if none reaches 0.25 the most massive peak alone is
-retained. Retained peaks are ranked by mass; the first, the main peak, is the filled
-diamond. A second retained peak is listed in Table~\ref{tab:fig01-CDE} but not drawn
-(\texttt{SHOW\_SEC=1} draws it as an open diamond). Arrows join the main OFF
-peak to the main peak of each ON group, are trimmed to the marker edge, and are
-omitted when shorter than 2.4 times that trim. In panels C and D one peak is retained
-per group, except D ON low-burden with two; in three of these six groups (C OFF, C ON
-high-burden, D ON high-burden) no peak reaches mass 0.25 and the retained peak is the
-most massive one. In E the OFF and ON high-burden groups have two retained peaks each
-(Table~\ref{tab:fig01-CDE}). The main OFF and ON high-burden peaks of E lie close
-together near $P_{LP} = 0$. The masses are those of a nearest-peak partition of the
-points and depend on the number of candidate peaks (7--12 per group in C, D; 2--9 in E).
-% from: Fig_2_panelCDE.csv peak*_*, n_peak_candidates, n_peaks_kept, n_peaks_drawn
+\emph{Markers.} Diamonds mark the group medians, one per group
+(\texttt{MARKER=median}, the default): the componentwise median of the group's $E_h$
+and of its $y$ coordinate, as listed in Table~\ref{tab:fig01-CDE}. Medians are drawn
+rather than density modes because the modes of a multimodal cloud need not respect the
+burden ordering the four groups are named for, while the medians do. Four arrows join
+the OFF markers to the ON markers, two from each OFF median, colored by their source
+and drawn side by side where they run to the same diamond; each is trimmed to the
+marker edge and omitted when shorter than 2.4 times that trim.
+
+The density modes are still computed and are reported in Table~\ref{tab:fig01-CDE},
+where they are the only columns the figure does not draw (\texttt{MARKER=peak} puts
+the diamonds back on them). On the same kernel surface, candidate peaks are interior
+grid cells not lower than any of their 8 neighbors, with height at least 5\% of the
+highest peak and more than 0.12 apart (Euclidean distance in coordinates scaled by the
+window width in each axis) from every higher retained peak. Every point of the group is
+assigned to its nearest candidate peak (same scaled distance), and the share of points
+so assigned is the peak's \emph{mass}. Peaks with mass $\ge 0.25$ are retained; if none
+reaches 0.25 the most massive peak alone is retained. One peak is retained in nine of
+the twelve groups and two in the other three (C OFF low-burden, E OFF high-burden,
+E ON high-burden). In three groups --- C OFF high-burden (0.23), C ON high-burden
+(0.16) and D ON high-burden (0.20) --- no peak reaches mass 0.25 and the retained peak
+is the most massive one. The masses are those of a nearest-peak partition of the points
+and depend on the number of candidate peaks (4--11 per group in C, 6--13 in D, 2--8
+in E).
+% from: paper_fig_02_panelCDE.csv peak*_*, n_peak_candidates, n_peaks_kept
 
 \begin{table}[H]
 \centering
-\caption{Panels C--E: the three groups of final states. $n$ = number of (unit, $K_g$) pairs
-(each OFF point repeated once per qualifying $K_g$). Median and interquartile range
-(IQR) of the coordinates; main (and second) density peak with its assigned mass; the
-main peak is the filled diamond, the second is not drawn. Peak coordinates are
-kernel-grid cell centers.}
+\caption{Panels C--E: the four groups of final states. $n$ = number of (unit, $K_g$)
+pairs (each group contributes one point per pair). Median and interquartile range
+(IQR) of the coordinates; the median is the filled diamond. The density modes are
+given for reference: the main (and, where a second is retained, the second) density
+peak with its assigned mass; neither is drawn. Peak coordinates are kernel-grid cell
+centers.}
 \label{tab:fig01-CDE}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -440,38 +520,42 @@ kernel-grid cell centers.}
 panel & group & $n$ & \multicolumn{2}{c}{$E_h$} & \multicolumn{2}{c}{$y$} & main peak & 2nd peak \\
  & & & median & IQR & median & IQR & $(E_h, y)$, mass & $(E_h, y)$, mass \\
 \midrule
-C ($y = M_1$) & OFF          & 2{,}537 & 22.1 & 11.7--37.7 & 72.9 & 40.9--92.2 & (12.2, 94.9), 0.24 & -- \\
+C ($y = M_1$) & OFF high     & 2{,}537 & 22.7 & 12.2--39.7 & 70.3 & 38.2--91.3 & (12.2, 94.9), 0.23 & -- \\
+              & OFF low      & 2{,}537 & 36.0 & 17.5--63.9 & 36.9 & 8.6--77.3 & (12.2, 91.8), 0.39 & (32.4, 22.3), 0.27 \\
               & ON high      & 2{,}537 & 32.5 & 18.0--49.4 & 43.1 & 21.6--69.4 & (55.5, 11.2), 0.16 & -- \\
               & ON low       & 2{,}537 & 71.1 & 55.2--86.2 & 6.0 & 2.4--14.2 & (92.9, 2.1), 0.27 & -- \\
-D ($y = M_1$) & OFF          & 3{,}294 & 27.2 & 15.0--42.4 & 75.0 & 47.3--92.2 & (21.2, 94.9), 0.28 & -- \\
-              & ON high      & 3{,}294 & 29.3 & 19.1--41.0 & 34.8 & 10.6--65.1 & (27.0, 7.1), 0.19 & -- \\
-              & ON low       & 3{,}294 & 48.5 & 36.7--60.2 & 17.2 & 9.4--32.9 & (58.6, 9.2), 0.40 & (35.6, 12.2), 0.29 \\
-E ($y = P_{LP}$) & OFF       & 3{,}294 & 27.2 & 15.0--42.4 & 0.08 & 0.00--5.19 & (11.3, 0.05), 0.55 & (47.0, 8.9), 0.45 \\
-              & ON high      & 3{,}294 & 29.3 & 19.1--41.0 & 4.81 & 0.00--67.6 & (17.0, 0.64), 0.63 & (52.6, 0.64), 0.37 \\
-              & ON low       & 3{,}294 & 48.5 & 36.7--60.2 & 9.19 & 1.64--24.4 & (48.9, 2.4), 0.27 & -- \\
+D ($y = M_1$) & OFF high     & 3{,}294 & 25.8 & 15.3--38.1 & 66.2 & 28.3--88.9 & (9.2, 93.9), 0.47 & -- \\
+              & OFF low      & 3{,}294 & 34.1 & 21.1--49.0 & 51.1 & 22.9--79.7 & (32.6, 55.5), 0.28 & -- \\
+              & ON high      & 3{,}294 & 29.3 & 19.1--41.0 & 34.8 & 10.6--65.1 & (26.7, 7.1), 0.20 & -- \\
+              & ON low       & 3{,}294 & 48.5 & 36.7--60.2 & 17.2 & 9.4--32.9 & (58.4, 9.2), 0.32 & -- \\
+E ($y = P_{LP}$) & OFF high  & 3{,}294 & 25.8 & 15.3--38.1 & 1.31 & 0.00--47.20 & (12.0, 0.58), 0.61 & (47.0, 25.3), 0.39 \\
+              & OFF low      & 3{,}294 & 34.1 & 21.1--49.0 & 2.88 & 0.00--12.97 & (14.6, 0.30), 0.42 & -- \\
+              & ON high      & 3{,}294 & 29.3 & 19.1--41.0 & 4.81 & 0.00--67.63 & (16.3, 0.30), 0.56 & (52.1, 0.58), 0.44 \\
+              & ON low       & 3{,}294 & 48.5 & 36.7--60.2 & 9.19 & 1.64--24.38 & (12.9, 13.6), 0.39 & -- \\
 \bottomrule
 \end{tabular}
-% from: source_data/Fig_2_panelCDE.csv (all columns), rounded
+% from: data/paper_fig_02_panelCDE.csv (all columns), rounded
 \end{table}
 
-\subsection{Panels F and G: pathogen load with and without efferocytosis}
+\subsection{Panels F and G: pathogen load with and without the regulation}
 \label{sec:fig1-FG}
 
 \emph{Population.} Pathogenic units with a low-burden basin at one or more $K_g$:
-1{,}228 units, 836 from the production draw and 392 from two additional draws made
+1{,}649 units, 836 from the production draw and 813 from three additional draws made
 for these panels only (next paragraph). For these units all seven intact $K_g$ arms
 and all initial conditions are used, including the $K_g$ values at which the unit has
 no low-burden basin. Sterile units are excluded ($P_{LP} \equiv 0$).
-% from: FG_units 1228, FG_units_production 836, FG_units_extra 392
+% from: FG_units 1649, FG_units_production 836, FG_units_extra 813
 
 \emph{Additional draws for panels F and G.} In the production draw the fraction of
 pathogenic units with a low-burden basin is highest at small $r_P$ (18.3\% at
 $r_P = 0.08$) and lowest at large $r_P$ (4.7\% at $0.40$, 4.8\% at $0.48$), which leaves 3
 to 39 such units per ($\bros$, $r_P$) cell. To fill
-the thin cells, two further batches of pathogenic units were drawn
+the thin cells, three further batches of pathogenic units were drawn
 (\texttt{pipeline/06b\_effero\_fg\_extra\_units.R}) and integrated exactly as above
-(\texttt{pipeline/06\_effero\_knockout.R} with \texttt{UNITS\_FILE}; same arms, initial
-conditions, solver and horizon). For each of the 54 cells, the fraction of units with
+(\texttt{pipeline/06\_effero\_knockout.R} with \texttt{UNITS\_FILE} for the intact arms
+and \texttt{pipeline/06c\_taueff\_knockout.R} with \texttt{UNITS\_FILE} for the
+knockout arm; same arms, initial conditions, solver and horizon). For each of the 54 cells, the fraction of units with
 a basin was estimated from the production draw as $(m+1)/(n+2)$, with $m$ units with a
 basin among $n$ drawn; draws were then allocated one at a time to the cell with the
 smallest expected number of units with a basin, counting the draws of earlier batches.
@@ -480,11 +564,16 @@ rows the cell did not yet contain, so the old and new units of a cell are exchan
 random draws from the grid. Batch 1 (seed 2): 4{,}000 units, all integrated (4 of
 672{,}000 integrations did not reach $t = 12{,}000$). Batch 2 (seed 3): 2{,}600 units
 planned, of which 2{,}300 were integrated before the run's time limit (one non-finite
-final state dropped). Of these 6{,}300 units, 392 have a low-burden basin (251 and
-141), and with them every cell holds 13 to 48 units with a basin. The additional units
+final state dropped). Batch 3: 6{,}600 units, all integrated. Of these 12{,}900 units,
+813 have a low-burden basin (251, 141 and 421), and with them every cell holds 19 to 70
+units with a basin. The knockout arm of the 813 qualifying units is stored separately,
+in \texttt{data/taueff\_fgx\_combined.rds} ($119{,}511 = 813 \times 7 \times 21$ final
+states). The additional units
 enter panels F and G only; every other number of this section and of
 Table~\ref{tab:fig01-counts} rests on the production draw.
-% from: FG_units_extra_drawn 6300, FG_units_extra 392; logs_pipeline/06_effero_fg_extra{,2}.log
+% from: FG_units_extra_drawn 12900, FG_units_extra 813; logs_pipeline/06_effero_fg_extra{,2}.log,
+% logs_figures/Fig_2.log; data/effero_fg_extra3_units_plan.csv (6,600 draws over the 54
+% cells). The per-cell maximum of 70 is not among the exported quantities.
 
 \emph{Paired quantity.} For a unit, an initial condition $e$ and an intact $K_g$,
 \begin{equation}
@@ -494,50 +583,51 @@ Table~\ref{tab:fig01-counts} rests on the production draw.
 \end{equation}
 where both terms are final states at $t = 12{,}000$ from the same initial condition
 and ON/OFF denote intact/knockout. The floor of 0.1 makes a pair in which both arms
-end without pathogen an exact tie. There are 180{,}515 such pairs ($25{,}787$ or
-$25{,}788$ per $K_g$); 23.5\% are exact ties, 76.5\% positive (more lamina-propria
-pathogen with efferocytosis intact) and 0.08\% negative; the pooled median is 7.26.
+end without pathogen an exact tie. There are $242{,}400$ such pairs ($34{,}627$ to
+$34{,}629$ per $K_g$); 22.0\% are exact ties, 77.4\% positive (more lamina-propria
+pathogen with the regulation intact) and 0.58\% negative; the pooled median is 1.95.
 Ties are included in every statistic.
-% from: FG_pairs, FG_pairs_per_Kg_min/max, FG_frac_ties 0.2346, FG_frac_positive 0.7646,
-% FG_frac_negative 0.000825, FG_median_all 7.263
+% from: FG_pairs 242400, FG_pairs_per_Kg_min 34627, FG_pairs_per_Kg_max 34629,
+% FG_frac_ties 0.22049, FG_frac_positive 0.77375, FG_frac_negative 0.0057632,
+% FG_median_all 1.9463
 
 \emph{Statistic.} At each level $x$ of the driver on the horizontal axis (panel F:
 $\beta_r$, pooling all $r_P > 0$; panel G: $r_P$, pooling all $\beta_r$), the
 other driver defines strata (panel F: the six $r_P$ levels; panel G: the nine
 $\beta_r$ levels). The selection for bistability leaves the ($\beta_r$, $r_P$) cells
-unequal in size (13 to 48 units with the additional draws), so every cell is
-\emph{subsampled} to the same number of units, $k = 13$, the size of the smallest cell.
+unequal in size (19 to 70 units with the additional draws), so every cell is
+\emph{subsampled} to the same number of units, $k = 19$, the size of the smallest cell.
 A subsample of a level draws $k$ units without replacement from each of its strata
-(F: $6k = 78$ units; G: $9k = 117$ units), keeps all $7\times21$ ($K_g$, $e$) pairs of
+(F: $6k = 114$ units; G: $9k = 171$ units), keeps all $7\times21$ ($K_g$, $e$) pairs of
 each drawn unit, and takes the plain median of $\Delta P_{LP}$ over the pooled pairs.
 Every level of the other driver, every $K_g$ and every initial condition is thereby
 equally represented, without weights. The plotted value $S(x)$ is the median of these
 medians over 1{,}000 independent subsamples, so that it does not depend on one
 particular draw. For example, the point of panel G at $r_P = 0.40$ is obtained as follows.
 \begin{enumerate}
-\item \emph{One draw.} Pick 13 combinations at random from each of the nine $\bros$
-  levels at $r_P = 0.40$: $13 \times 9 = 117$ combinations. Each combination has
+\item \emph{One draw.} Pick 19 combinations at random from each of the nine $\bros$
+  levels at $r_P = 0.40$: $19 \times 9 = 171$ combinations. Each combination has
   $7\ K_g \times 21$ initial conditions $= 147$ values of $\Delta P_{LP}$, so the draw
-  holds $117 \times 147 = 17{,}199$ values. Their median is one number.
+  holds $171 \times 147 = 25{,}137$ values. Their median is one number.
 \item \emph{Repeat.} Step 1 is done 1{,}000 times, each time with a new random pick of
-  13 combinations per $\bros$ level, which gives 1{,}000 medians.
+  19 combinations per $\bros$ level, which gives 1{,}000 medians.
 \item \emph{The plotted point.} The point is the median of those 1{,}000 medians.
 \end{enumerate}
-A point of panel F is obtained in the same way from 13 combinations at each of the six
-$r_P$ levels at that $\bros$ ($13 \times 6 = 78$ combinations per draw). Only 13 to 48
+A point of panel F is obtained in the same way from 19 combinations at each of the six
+$r_P$ levels at that $\bros$ ($19 \times 6 = 114$ combinations per draw). Only 19 to 70
 combinations exist per ($\bros$, $r_P$) cell, so the draws overlap; repeating them
-adds no data and only removes the dependence on one random pick. Every unit carries all $7\times21$ pairs (one pair of the production
-draw is missing, see Table~\ref{tab:fig01-counts}). The script also offers the
+adds no data and only removes the dependence on one random pick. Every unit carries all $7\times21$ pairs (three pairs of the production
+draw are missing, see Table~\ref{tab:fig01-counts}). The script also offers the
 stratum-weighted median that uses every unit (\texttt{FG\_STAT=balanced}; it agrees with
 $S(x)$ to within 0.1 at every level) and the earlier size-weighted median over $K_g$ of
 the per-$K_g$ median (\texttt{FG\_STAT=kg}).
-% from: source_data/Fig_2_panelFG.csv (med, n_min_stratum); numbers FG_subsample_k 13; figure_scripts/Fig_2.R, sub_band()
+% from: data/paper_fig_02_panelFG.csv (med, n_min_stratum); numbers FG_subsample_k 19; paper_fig_02.R, sub_band()
 
 \emph{Uncertainty.} The band is a 95\% percentile interval from 400 subsamples drawn
-as above but with replacement within each stratum ($k = 13$ units per stratum), each
+as above but with replacement within each stratum ($k = 19$ units per stratum), each
 reduced to the plain median of its pooled pairs; the 2.5\% and 97.5\% quantiles are
 reported. Units, not pairs, are drawn because the pairs of one unit share a parameter
-vector. The interval therefore describes the median of a balanced sample of 13 units
+vector. The interval therefore describes the median of a balanced sample of 19 units
 per cell. The random seed is set to 1 once, before the nine $\beta_r$ levels (in
 increasing order), which are followed by the six $r_P$ levels. No test is performed.
 The subsampled median computed within each $K_g$ separately (200 subsamples each,
@@ -547,7 +637,7 @@ show this spread.
 \begin{table}[H]
 \centering
 \caption{Panels F and G: plotted subsampled median $S$ of $\Delta P_{LP}$ (ON $-$ OFF;
-13 units per stratum) with 95\% interval, number of units available, size of the
+19 units per stratum) with 95\% interval, number of units available, size of the
 smallest stratum (units) and number of (unit, $e$, $K_g$) pairs per level, and the
 range of $S$ computed within each of the seven $K_g$. Production and additional units
 pooled.}
@@ -556,91 +646,116 @@ pooled.}
 \toprule
 panel & level & units & smallest stratum & pairs & $S$ & 95\% CI & per-$K_g$ $S$ \\
 \midrule
-F & $\beta_r = 0.0015$ & 146 & 13 & 21{,}461 & 18.86 & 13.67--27.07 & 8.29--42.79 \\
-  & $0.0025$ & 142 & 16 & 20{,}874 & 11.93 & 8.54--16.58 & 4.87--39.57 \\
-  & $0.0035$ & 156 & 20 & 22{,}932 & 8.80 & 5.20--13.47 & 4.13--34.29 \\
-  & $0.0045$ & 120 & 18 & 17{,}640 & 8.27 & 4.93--11.16 & 0.80--33.92 \\
-  & $0.0055$ & 131 & 15 & 19{,}257 & 8.25 & 4.77--11.90 & 2.27--28.05 \\
-  & $0.0065$ & 141 & 17 & 20{,}727 & 6.26 & 3.09--12.07 & 0.96--22.82 \\
-  & $0.0075$ & 126 & 16 & 18{,}522 & 5.24 & 2.71--7.58 & 0.81--14.41 \\
-  & $0.0085$ & 136 & 16 & 19{,}992 & 2.29 & 0.52--5.96 & 0.15--8.18 \\
-  & $0.0095$ & 130 & 14 & 19{,}110 & 1.59 & 0.31--6.28 & 0.06--9.03 \\
-G & $r_P = 0.08$ & 275 & 23 & 40{,}425 & 2.53 & 0.25--4.57 & 0.00--8.94 \\
-  & $0.16$ & 193 & 19 & 28{,}370 & 4.49 & 1.55--7.56 & 0.32--20.58 \\
-  & $0.24$ & 177 & 14 & 26{,}019 & 8.15 & 6.10--10.28 & 1.59--27.92 \\
-  & $0.32$ & 227 & 16 & 33{,}369 & 7.78 & 4.64--10.81 & 2.26--25.74 \\
-  & $0.40$ & 194 & 13 & 28{,}518 & 10.30 & 7.31--13.93 & 5.82--35.81 \\
-  & $0.48$ & 162 & 14 & 23{,}814 & 12.95 & 10.03--15.75 & 5.94--38.97 \\
+F & $\beta_r = 0.0015$ & 196 & 19 & 28{,}809 & 5.70 & 2.87--7.44 & 2.34--10.27 \\
+  & $0.0025$ & 183 & 19 & 26{,}901 & 2.65 & 1.40--4.58 & 0.79--6.28 \\
+  & $0.0035$ & 196 & 25 & 28{,}812 & 2.71 & 1.72--4.52 & 0.83--5.59 \\
+  & $0.0045$ & 170 & 22 & 24{,}990 & 2.44 & 1.25--4.54 & 0.50--6.00 \\
+  & $0.0055$ & 177 & 20 & 26{,}019 & 1.99 & 0.50--4.11 & 0.15--5.93 \\
+  & $0.0065$ & 199 & 28 & 29{,}253 & 1.30 & 0.52--2.58 & 0.12--4.21 \\
+  & $0.0075$ & 173 & 23 & 25{,}431 & 1.33 & 0.62--2.67 & 0.13--4.31 \\
+  & $0.0085$ & 183 & 24 & 26{,}901 & 0.89 & 0.26--1.86 & 0.07--3.28 \\
+  & $0.0095$ & 172 & 20 & 25{,}284 & 0.69 & 0.29--1.56 & 0.05--4.33 \\
+G & $r_P = 0.08$ & 292 & 29 & 42{,}924 & 0.21 & 0.03--0.62 & 0.00--1.75 \\
+  & $0.16$ & 252 & 25 & 37{,}041 & 0.88 & 0.46--1.48 & 0.12--3.46 \\
+  & $0.24$ & 266 & 25 & 39{,}102 & 1.95 & 1.30--3.44 & 0.19--5.49 \\
+  & $0.32$ & 323 & 19 & 47{,}481 & 1.85 & 1.07--2.84 & 0.30--5.25 \\
+  & $0.40$ & 292 & 19 & 42{,}924 & 4.37 & 2.50--6.79 & 1.59--8.58 \\
+  & $0.48$ & 224 & 20 & 32{,}928 & 6.13 & 4.03--8.33 & 2.41--11.53 \\
 \bottomrule
 \end{tabular}
-% from: source_data/Fig_2_panelFG.csv (n_units, n_min_stratum, n_pairs, med, lo, hi, perKg_min, perKg_max), rounded
+% from: data/paper_fig_02_panelFG.csv (n_units, n_min_stratum, n_pairs, med, lo, hi, perKg_min, perKg_max), rounded
 \end{table}
 
 \subsection{Reproduction}
 %% ---- from docs/methods_parts/fig01.tex, lines 425-430 (the sentence on a second draw is moved to the assembly report)
-The data are produced by
+The intact arms are produced by
 \texttt{N\_PER=1500 SEED=1 Rscript pipeline/06\_effero\_knockout.R}
-(1{,}764{,}000 integrations; about 19.5 h on 10 cores, about 195 core-hours, in the
-original run). The
+($1{,}764{,}000$ integrations over its eight arms, of which the seven intact $K_g$ arms
+are used; about 19.5 h on 10 cores, about 195 core-hours, in the original run). The
+knockout arm is produced by \texttt{Rscript pipeline/06c\_taueff\_knockout.R}, which
+reuses the same unit table (\texttt{data/effero\_knockout\_units.rds}) and integrates
+$10{,}500 \times 7 \times 21 = 1{,}543{,}500$ further runs into
+\texttt{data/taueff\_knockout.rds}. That run predates the figure's logging and there is
+no log for it in \texttt{logs\_pipeline/}, so its cost is not recorded; the 19.5 h and
+195 core-hours above are the intact arm alone.
+The
 additional units of panels F and G are drawn by
-\texttt{N\_EXTRA=4000 SEED=2 Rscript pipeline/06b\_effero\_fg\_extra\_units.R} and
+\texttt{N\_EXTRA=4000 SEED=2 Rscript pipeline/06b\_effero\_fg\_extra\_units.R},
 \texttt{N\_EXTRA=2600 SEED=3 UID0=200000 PRIOR\_UNITS=./data/effero\_fg\_extra\_units.rds}
-\texttt{OUT=./data/effero\_fg\_extra2\_units.rds Rscript pipeline/06b\_effero\_fg\_extra\_units.R},
+\texttt{OUT=./data/effero\_fg\_extra2\_units.rds Rscript pipeline/06b\_effero\_fg\_extra\_units.R}
+and a third call of the same script with \texttt{N\_EXTRA=6600}, both earlier unit
+tables as \texttt{PRIOR\_UNITS} and
+\texttt{OUT=./data/effero\_fg\_extra3\_units.rds};
 and integrated by \texttt{pipeline/06\_effero\_knockout.R} with \texttt{UNITS\_FILE} set
-to each unit table (\texttt{OUT\_STEM=./data/effero\_fg\_extra} and
-\texttt{./data/effero\_fg\_extra2}; \texttt{N\_CORES=6}, \texttt{CHUNK\_SIZE=100},
-\texttt{DEADLINE\_H} as the time limit; about 10.3 min per 100 units on 6 cores).
+to each unit table (\texttt{OUT\_STEM=./data/effero\_fg\_extra},
+\texttt{./data/effero\_fg\_extra2} and \texttt{./data/effero\_fg\_extra3};
+\texttt{N\_CORES=6}, \texttt{CHUNK\_SIZE=100},
+\texttt{DEADLINE\_H} as the time limit; about 10.3 min per 100 units on 6 cores). Their
+knockout arm is \texttt{pipeline/06c\_taueff\_knockout.R} with \texttt{UNITS\_FILE} set
+to the qualifying extra units, assembled into
+\texttt{data/taueff\_fgx\_combined.rds}.
 The figure, together with every number in this section, is produced by
-\texttt{Rscript figure\_scripts/Fig\_2.R} (under a minute).
+\texttt{Rscript paper\_fig\_02.R} (under a minute), which reads
+\texttt{data/effero\_knockout.rds}, \texttt{data/taueff\_knockout.rds}, the three
+\texttt{effero\_fg\_extra*.rds} files and \texttt{data/taueff\_fgx\_combined.rds}.
 
 \subsection{Legend}
 
 %% ---- from docs/methods_parts/fig01.tex, lines 433-469
 \paragraph{Fig.~2.}
-\textbf{Removing efferocytosis removes the low-burden final state.}
+\textbf{Efferocytosis-driven macrophage regulation can prevent autoinflammation but
+trades epithelial health against pathogen control.}
 \textbf{(A)} Trajectories in the $(E_h, M_1)$ plane of one sterile system (kinetic
-grid 5, row 1321; $\beta_r = 0.0065$, $K_g = 20$) from eight initial conditions on the
+grid 3, row 893; $\beta_r = 0.0075$, $K_g = 25$) from eight initial conditions on the
 injury line ($E_h(0) = 2, 16, 30, 44, 58, 72, 86, 97$; black crosses on the horizontal
-axis), integrated to $t = 4{,}000$ with efferocytosis intact (solid, ON) and knocked
-out ($g \equiv 0$; dashed, OFF). Arrowheads give the direction of motion. Line color
-gives the final state: blue, final $E_h$ above $\Theta = 50.8$ (lower burden); red
-(ON) or gray (OFF), below. Filled circles mark the final states of the integrations
-from $E_h(0) = 97$ (ON) and $E_h(0) = 2$ (ON and OFF). With efferocytosis OFF all eight
-integrations end at the same high-burden state ($E_h = 12.3$, $M_1 = 68.5$); with
-efferocytosis ON the four integrations from $E_h(0) \ge 58$ end at a low-burden state
-($E_h = 89.3$, $M_1 = 1.1$) and the other four at a high-burden state ($E_h = 14.5$,
-$M_1 = 56.7$).
+axis), integrated to $t = 4{,}000$ with the efferocytosis-driven regulation intact
+(solid, Regulation ON) and disabled ($\tau_{\mathrm{eff}} = 0$, with the clearance rate
+$g$ left intact; dashed, Regulation OFF). Arrowheads give the direction of motion. Line
+color gives the final state: with regulation ON, blue above $\Theta = 39.1$ (lower
+burden) and red below; with regulation OFF, green above $\texttt{THR\_OFF} = 15.7$, the
+knockout's own lower-burden state, and black below. Filled circles mark the four final
+states reached. With regulation ON the four integrations from $E_h(0) \ge 58$ end at a
+low-burden state ($E_h = 71.8$, $M_1 = 1.5$) and the other four at a high-burden state
+($E_h = 9.9$, $M_1 = 35.2$); with regulation OFF the same four initial conditions end at
+the knockout's lower-burden state ($E_h = 25.0$, $M_1 = 11.7$) and the other four at its
+high-burden state ($E_h = 6.5$, $M_1 = 56.0$). Removing the regulation therefore
+destroys the low-burden state of this system without leaving it monostable: both
+knockout states are high-burden states.
+% The regulation-OFF lower-burden state (25.0, 11.7) is read from the figure and is
+% quoted in the manuscript caption; it is not among the exported quantities. The
+% stored t = 12,000 knockout maximum is ex_t12000_ko_Eh_max 24.9596.
 \textbf{(B)} Final state of the same system against the initial condition, for 80
-equally spaced $E_h(0) \in [1, 99]$: upper row ON, lower row OFF. With efferocytosis
-ON, initial conditions above $E_h(0) = 53.7$ (white mark) end in the low-burden
-state; with efferocytosis OFF every initial condition ends in the high-burden state.
+equally spaced $E_h(0) \in [1, 99]$: upper row Regulation ON, lower row Regulation OFF.
+With regulation ON, initial conditions above $E_h(0) = 47.5$ (white mark) end in the
+low-burden state; with regulation OFF the 80 initial conditions split 40/40 between the
+knockout's two states.
 \textbf{(C--E)} Selection, identical for the sterile and the pathogenic branch: every (unit, $K_g$)
-pair whose 21 efferocytosis-ON final states at $t = 12{,}000$ span more than 20
+pair whose 21 regulation-ON final states at $t = 12{,}000$ span more than 20
 burden units: (C) sterile, 2{,}537 pairs from 629 units, $(E_h, M_1)$; (D)
 pathogenic, 3{,}294 pairs from 836 units, $(E_h, M_1)$; (E) the same pathogenic pairs
-in $(E_h, P_{LP})$. Per pair: the minimum-burden ON final state (blue, ``ON low-burden''), the maximum-burden ON final state (red, ``ON
-high-burden'') and the knockout final state of the same unit (gray, ``OFF''). Shaded
-bands are highest-density regions enclosing 90, 70, 50 and 25\% of each group;
-only the density island that contains each group's median is drawn, and the axes are
-set from those islands; a filled diamond marks the most massive density peak of each
-group (a second retained peak, where there is one, is listed in
-Table~\ref{tab:fig01-CDE} but not drawn). Arrows run from the main OFF peak to the two
-main ON peaks and are omitted where shorter than the markers.
-``Attractor'' in the key denotes these final states; no fixed points were computed. No knockout system in the experiment has final
-states spanning more than 20 burden units.
+in $(E_h, P_{LP})$. Four groups, two per arm. From the regulation-ON line: the
+minimum-burden final state (blue, ``ON low-burden'') and the maximum-burden one (red,
+``ON high-burden''). From the knockout line of the same unit at the same $K_g$: its
+minimum-burden final state (green, ``OFF low-burden'') and its maximum-burden one
+(black, ``OFF high-burden''); the two coincide where the knockout line settles on a
+single state. Each group is drawn as the contour line enclosing 60\% of it, restricted
+to the density island that contains its median; the axes are set from those islands. A
+filled diamond marks each group's median, and four arrows run from each OFF median to
+each ON median; arrows shorter than the markers are omitted.
+``Attractor'' in the key denotes these final states; no fixed points were computed.
 \textbf{(F, G)} Pathogenic units with a low-burden final state at one or more $K_g$
-(1{,}228: 836 from the production draw and 392 from additional draws aimed at the
+(1{,}649: 836 from the production draw and 813 from additional draws aimed at the
 sparsely filled ($\bros$, $r_P$) cells): median paired change in lamina-propria pathogen at the final state, $\Delta
-P_{LP} = \max(P_{LP}^{\mathrm{ON}}, 0.1) - \max(P_{LP}^{\mathrm{OFF}}, 0.1)$, same unit
-and initial condition, against (F) $\beta_r$ (in units of $10^{-3}$) and (G)
-$r_P$. Every ($\bros$, $r_P$) cell is subsampled to 13 units, so every level of the pooled
+P_{LP} = \max(P_{LP}^{\mathrm{ON}}, 0.1) - \max(P_{LP}^{\mathrm{OFF}}, 0.1)$, same unit,
+$K_g$ and initial condition, against (F) $\beta_r$ (in units of $10^{-3}$) and (G)
+$r_P$. Every ($\bros$, $r_P$) cell is subsampled to 19 units, so every level of the pooled
 driver ($r_P$ in F, $\beta_r$ in G) is equally represented; points are the median over
 1{,}000 subsamples. Bands: 95\% intervals from 400 subsamples drawn with replacement. Dotted line: $\Delta P_{LP} = 0$.
 
 %% ===========================================================================
 \section{Generation of Fig.~3A, 3B and Extended Data Fig.~2A, 2B: Tregs shift both attractors and widen the range of recoverable injury}
 \label{sec:fig3}
-%% TODO: Methods text for the new Figure 3 (figure_scripts/Fig_3.R). Panels and populations
+%% TODO: Methods text for the new Figure 3 (paper_fig_v2_03.R). Panels and populations
 %% are those of the former Supplementary Figure S01 bistable/ON_mono phase portraits.
 %% TODO: the shared design of these phase portraits (integration, coloring, example
 %% rule) is still documented in Section~\ref{sec:figS01}, together with the example
@@ -665,8 +780,8 @@ section is a placeholder until that material is moved here.
 %% fig02_03.tex -- Methods for Figure 4, Supplementary Figure S02 and Figure 5.
 %% Every number below was recomputed on 2026-10-01 from ./data/ by
 %%   pipeline/20_load_balance.R   (trajectories, full-grid summaries)
-%%   pipeline/24_numbers_load_balance_boundary.R -> source_data/load_balance_numbers.csv, source_data/boundary_numbers.csv
-%%   figure_scripts/Supplementary_Fig_1.R               -> source_data/Supplementary_Fig_1_example*.csv
+%%   pipeline/24_numbers_fig04_05.R -> data/paper_fig_04_numbers.csv, data/paper_fig_05_numbers.csv
+%%   paper_fig_05.R               -> data/paper_fig_05_example*.csv
 %% unless a comment says otherwise.
 %% ===========================================================================
 
@@ -728,7 +843,7 @@ $e$. The selection is applied step by step (Table~\ref{tab:lbgate}):
   draw of step 4 is uniform over the gated class, what remains is a uniform draw from its
   Treg-help part.
 \end{enumerate}
-%% from: pipeline/24_numbers_load_balance_boundary.R, block "gate"
+%% from: pipeline/24_numbers_fig04_05.R, block "gate"
 \begin{table}[H]
 \centering
 \caption{Selection behind Fig.~3C, Extended Data Fig.~2C and Extended Data Fig.~3 (and the eligibility of Fig.~5): combinations remaining after each step, starting from the gated classes of Table~\ref{M-tab:gate} of the Methods.}
@@ -785,7 +900,7 @@ at that time.
 
 \subsection{Endpoint statistics}
 
-%% from: pipeline/24_numbers_load_balance_boundary.R, block "table" (source_data/load_balance_numbers.csv)
+%% from: pipeline/24_numbers_fig04_05.R, block "table" (data/paper_fig_04_numbers.csv)
 \begin{table}[H]
 \centering
 \caption{The load balance from the midpoint injury, per class and branch, one trajectory per
@@ -841,7 +956,7 @@ peak, median OFF / ON & & & 0.261 / 0.261 & 0.375 / 0.399\\
 \emph{Exceptions.} All 895 sterile trajectory pairs follow the pattern
 ``Tregs OFF ends at rest in the overwhelmed regime, Tregs ON resolves and ends at rest with
 $g/a_0\ge0.95$''. In the pathogenic branch nine trajectories do not
-(\texttt{pipeline/24\_numbers\_load\_balance\_boundary.R}, block \texttt{exceptions}):
+(\texttt{pipeline/24\_numbers\_fig04\_05.R}, block \texttt{exceptions}):
 (i) three bistable Tregs-ON trajectories cross $K_g$ and come to rest at
 $L = 0.50$--$0.62\,K_g$ ($g/a_0 = 0.88$--$0.94$): below $K_g$, but short of the 0.95 criterion;
 (ii) three ON\_mono Tregs-ON trajectories never reach $K_g$ ($\min L/K_g = 2.3$--$3.2$) and come
@@ -919,9 +1034,9 @@ Code: \texttt{pipeline/43\_damage\_matched\_gated\_units.R} (the sample),
 \texttt{pipeline/40\_damage\_matched.R} with \texttt{pipeline/cluster/damage\_matched\_gated.sh}
 (the experiment), \texttt{pipeline/41\_damage\_matched\_trajectories.R} (time courses for
 panels B and C), \texttt{pipeline/42\_first\_peak.R} (the first peak of each arm),
-\texttt{pipeline/48\_gated\_fourth\_arm.R} (the fourth arm),
+\texttt{pipeline/46\_gated\_fourth\_arm.R} (the fourth arm),
 \texttt{lib/fig\_damage\_matched.R} (the filter), \texttt{lib/fig\_demo\_case.R} (panel D),
-\texttt{figure\_scripts/Fig\_4.R} and \texttt{figure\_scripts/Extended\_Data\_Fig\_5.R}.
+\texttt{paper\_fig\_06.R} and \texttt{paper\_fig\_S04.R}.
 
 \subsection{Units of analysis and sampling design}
 
@@ -1054,7 +1169,11 @@ damage over the run than OFF($\beta_r$) in 45{,}635 units (87.7\%). Of the 6{,}3
 it causes more, 5{,}032 are nevertheless matched upward (the second route), 965 find no match
 at all (\texttt{no\_match\_lo}: 965 of the 969), and 23 are matched below $\beta_r$; the 27
 \texttt{matched\_down} units are all neutral-labeled, and 24 of them have $\beta_r^{*}$ within
-3\% of $\beta_r$.
+3\% of $\beta_r$. The remaining 355 carry one of the two statuses not listed here,
+\texttt{matched\_same} or \texttt{no\_match\_jump}; the cross-tabulation of the
+saving against the status is printed by
+\texttt{pipeline/checks/fig06\_methods\_numbers.R}, section 2, but only its margins
+are quoted above.
 % from: pipeline/checks/fig06_methods_numbers.R, section 2
 
 \subsection{Selection, with counts}
@@ -1080,9 +1199,16 @@ The pairs of Fig.~4 satisfy, in this order (\texttt{lib/fig\_damage\_matched.R})
   without it a pair can be matched only by lowering $\beta$ or by the pathogen-killing route, and
   the comparison is no longer about the headroom.
 \end{enumerate}
-8{,}789 pairs remain, and every panel of Fig.~4 and Extended Data Fig.~5 uses all of them.
-In all of them $\beta_r^{*} > \beta_r$, the smallest ratio being 1.053.
-% from: pipeline/checks/fig06_methods_numbers.R, section 3
+Criterion 3 leaves 11{,}940 pairs. The exclusion of combinations with an inverted
+Tregs-ON threshold (\texttt{EXCLUDE\_DECREASING} in
+\texttt{lib/fig\_damage\_matched.R}, on by default;
+Section~\ref{M-sec:excl_decreasing} of the Methods) then removes 3{,}151 of them, and
+the 8{,}789 that remain are the sample: every panel of Fig.~4 and Extended Data Fig.~5
+uses all of them.
+In all of them $\beta_r^{*} > \beta_r$, the smallest ratio being 1.053. The exclusion
+also lowers the sample's median $\beta_r^{*}/\beta_r$ from 2.19 to 1.89.
+% from: pipeline/checks/fig06_methods_numbers.R, section 3;
+% Section~\ref{M-sec:excl_decreasing} of the Methods (11,940 -> 8,789; median 2.19 -> 1.89)
 By the Treg effect at the pair's own $\beta_r$ they are 7{,}204 help
 (median $\beta_r^{*}/\beta_r$ 1.86), 658 harm (2.39) and 927 neutral (1.67); the label is
 recorded and reported but not used for selection.
@@ -1107,9 +1233,11 @@ level of the floor: at 1\%, 2\%, 5\% and 10\% the sample holds 16{,}532, 13{,}01
 \paragraph{The same floor read over the whole run.} Criterion 3 was first read from the stored
 integrals over the whole run, $D_{\mathrm{ON}(\beta_r)}(T_{\max})$ against
 $D_{\mathrm{OFF}(\beta_r)}(T_{\max})$, which is not the integral the match is made over. Both
-versions are now available for every robust pair, and they select almost the same sample: the two
-savings correlate at 0.994 (Spearman 0.989), 8{,}720 pairs pass both floors, 69 only over the
-window, 923 only over the run, and 34{,}511 fail both. The samples behave alike, the window one
+versions are now available for every robust pair that survives the exclusion of
+Section~\ref{M-sec:excl_decreasing} of the Methods --- 44{,}223 of the 48{,}842 --- and they
+select almost the same sample: the two savings correlate at 0.994 (Spearman 0.989),
+8{,}720 pairs pass both floors, 69 only over the window, 923 only over the run, and
+34{,}511 fail both. The samples behave alike, the window one
 first: 8{,}789 pairs against 9{,}643, median $\beta_r^{*}/\beta_r$ 1.89 against 1.76, the pathogen
 over the matching window lower in 89.3\% against 89.3\%, the steady-state load higher in 92.5\%
 against 92.5\%, and the epithelium higher in 95.3\% against 95.2\%. The window version is the one
@@ -1129,13 +1257,13 @@ grid. Both arms have one in all 8{,}789 pairs; in OFF($\beta_r$) it is reached a
 9.00 and has quartiles 21.3, 33.8, 53.5 in value.
 % from: pipeline/checks/fig06_methods_numbers.R, section 4
 
-No prominence rule is applied and none is needed. Over the 25{,}568 series of the sample selected
-over the whole run --- 9{,}643 pairs, 8{,}720 of them also in the present 8{,}789 --- the plain
-first local maximum and one required to fall 5\% below the peak before any higher value pick the
-same point in 12{,}781 pairs (both arms); in the three exceptions the first maximum is a shoulder
-on a climb to a higher attractor, and the comparison it enters is the same either way. The same
-check on the 254 series of the 127 pairs that are new to the present sample finds no
-disagreement.
+No prominence rule is applied and none is needed. The check covers 25{,}568 series ---
+both arms of 12{,}784 pairs of the sample selected over the whole run: the plain first
+local maximum and one required to fall 5\% below the peak before any higher value pick
+the same point in 12{,}781 of those pairs; in the three exceptions the first maximum is
+a shoulder on a climb to a higher attractor, and the comparison it enters is the same
+either way. The same check on the 138 series of the 69 pairs that are new to the
+present sample finds no disagreement.
 
 \paragraph{Why not the maximum over the run.} \texttt{pipeline/40\_damage\_matched.R} also stores
 $\mathrm{peak}\,P_{LP}$, the maximum over $[0, T_{\max}]$. For a run that climbs to a high-burden
@@ -1293,8 +1421,8 @@ response it licenses does it clear the infection.
 % Code: pipeline/60_imperfect_sample.R, pipeline/61_imperfect_sweep.R
 %       (cluster launcher pipeline/cluster/imperfect_sweep.sh),
 %       pipeline/62_imperfect_read.R, pipeline/63_imperfect_rescue_prob.R,
-%       lib/fig_imperfect_treg.R, figure_scripts/Fig_5.R, figure_scripts/Extended_Data_Fig_7.R,
-%       figure_scripts/Extended_Data_Fig_6.R, figure_scripts/Supplementary_Fig_3.R.
+%       lib/fig_imperfect_treg.R, paper_fig_07.R, paper_fig_S05.R,
+%       paper_fig_S06.R, paper_fig_S07.R.
 % Every number below was recomputed on 2026-10-01 by
 %       pipeline/checks/imperfect_numbers.R   (cited as [N§k], k = section of
 %       its printed output) unless another source is given.
@@ -1585,7 +1713,7 @@ with $n_i(\phi,\eta) \in \{6,\dots,10\}$
 (\texttt{pipeline/63\_imperfect\_rescue\_prob.R}). The criterion uses the
 dead-cell load only; tail pathogen is not part of it. In the pathogenic help branch
 the median tail-mean $P_{LP}$ of rescued runs is 3.24 (90th percentile 13.8,
-maximum 46.4), and 258,129 of 366,502 rescued runs have $\bar P_{LP} > 1$.
+maximum 46.4), and 258{,}692 of 367{,}762 rescued runs have $\bar P_{LP} > 1$.
 % from: pipeline/checks/imperfect_numbers.R, section 6
 The outcome is sharply separated from the threshold: rescued runs have
 $\bar L/K_g$ with median 0.117 and 99th percentile 0.406, non-rescued runs have
@@ -1717,9 +1845,9 @@ sterile         & ON\_mono & 305 &  0 & 305 & 0 & 103 & 202 & 16 & 44 &  4 & 138
 pathogenic help & bistable & 131 &  1 & 130 & 0 &  28 & 102 &  0 & 54 & 18 &  30\\
 pathogenic help & ON\_mono & 441 & 10 & 431 & 3 & 114 & 314 &  0 & 61 & 20 & 233\\
 \midrule
-sterile (Supplementary Fig.~2)          & & 405 &  0 & 405 & 0 & 104 & 301 & 26 &  52 & 46 & 177\\
-pathogenic help (Supplementary Fig.~3)  & & 572 & 11 & 561 & 3 & 142 & 416 &  0 & 115 & 38 & 263\\
-pooled (Fig.~5, Extended Data Fig.~7)        & & 977 & 11 & 966 & 3 & 246 & 717 & 26 & 167 & 84 & 440\\
+sterile                                 & & 405 &  0 & 405 & 0 & 104 & 301 & 26 &  52 & 46 & 177\\
+pathogenic help                         & & 572 & 11 & 561 & 3 & 142 & 416 &  0 & 115 & 38 & 263\\
+pooled (Figs.~5, ED~6, ED~7)                 & & 977 & 11 & 966 & 3 & 246 & 717 & 26 & 167 & 84 & 440\\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -1756,12 +1884,12 @@ values $s, \eta \in \{0, 0.1, \dots, 1\}$. Every unit has equal weight.
   $x - x^{50}_i$. Curves with $r_i = 0$ have no midpoint and are omitted (none along stability,
   76 of 440 along $\eta$). Each shifted curve is interpolated onto
   a common grid in steps of 0.05 (\texttt{approx}, no extrapolation), and the
-  mean and the fan are formed at each offset exactly as in A and B.
+  mean and the fan are formed at each offset exactly as in Extended Data Figs.~6A and 6B.
 \item \emph{The range the aligned panels are drawn over.} A curve covers a
   different stretch of the shifted axis depending on where its own midpoint
   sits, so towards the ends the mean and the quantiles would be taken over a
   shrinking and self-selected subset -- the combinations whose midpoint is
-  early, which plateau lower than the rest. C and D are therefore drawn only
+  early, which plateau lower than the rest. Figs.~5A and 5B are therefore drawn only
   over the offsets at which at least 60\% of the curves are defined, which is
   $-0.70$ to $+0.10$ along stability (at least 274 of 440 curves at every offset
   drawn) and $-0.40$ to $+0.50$ along $\eta$ (at least 242 of 364). The vertical
@@ -1785,8 +1913,8 @@ Because $p_i \in [0,1]$, the identity line marks a response proportional to the
 axis value; a mean curve below it on most of the axis (smaller area under the
 curve than $0.5$) means most of the rescue is gained near full stability or full specificity. The
 mean surface $\bar P$ itself, printed tile by tile, is
-Table~\ref{tab:imp-surface}; it is not a panel of the paper; it is drawn by
-\texttt{imperfect\_treg\_main()} in \texttt{lib/fig\_imperfect\_treg.R}.
+Table~\ref{tab:imp-surface}; it is no longer a panel of any figure, and the script
+that drew it (\texttt{paper\_fig\_07\_old\_alternative.R}) has been removed.
 
 \subsection{Results behind the panels}
 
@@ -1802,8 +1930,8 @@ population.
 \begin{table}[H]
 \centering
 \caption{The mean probability of rescue $\bar P(1-\phi,\eta)$ over the 440
-retained units (both branches), the surface that Extended Data Figs.~7A, 7B difference and that
-\texttt{imperfect\_treg\_main()} (\texttt{lib/fig\_imperfect\_treg.R}) draws. Rows: stability $1-\phi$;
+retained units (both branches), the surface that Extended Data Figs.~7A, 7B
+difference. It is not itself plotted anywhere. Rows: stability $1-\phi$;
 columns: $\eta$.
 }
 \label{tab:imp-surface}
@@ -1838,7 +1966,7 @@ trapezoidal area under the mean marginal curve on $[0,1]$ (identity: 0.5).
 \begin{tabular}{lrrr}
 \toprule
  & pooled & sterile & pathogenic help\\
- & (Fig.~5, Extended Data Fig.~7) & (Supplementary Fig.~2) & (Supplementary Fig.~3)\\
+ & (Fig.~5, Extended Data Figs.~6 and~7) & \multicolumn{2}{c}{(not drawn separately)}\\
 \midrule
 units used                                      & 440 & 177 & 263\\
 step along $\eta$: median (min--max)            & 0.025 (0.000--0.065) & 0.031 (0.000--0.079) & 0.021 (0.000--0.055)\\
@@ -1871,15 +1999,25 @@ each integrated from its injury to $t = 12{,}000$ on an $11\times11$ grid of
 Treg stability $1-\phi$ and antigenic specificity $\eta$, ten noise replicates
 per cell. A rescue is a run whose tail-mean dead-cell load $E_a + E_n$ is below
 $K_g$, and the marginal of a combination is $P(\text{rescue})$ averaged over the
-other axis. \textbf{A}, the marginals along stability: nine nested central
-quantile bands across combinations (5--95\% to 45--55\%, the fill darkening
-towards the median), the mean over combinations (black) and the identity
-(dot-dashed red). \textbf{B}, the same along $\eta$. \textbf{C} and \textbf{D},
-the same curves with each shifted so that its own midpoint lies at zero
-(dot-dashed red), drawn over the offsets at which at least 60\% of the curves
-are defined. Aligning removes the spread of midpoints, which is what the mean in
-A and B averages over, so a population of thresholds at different places can be
-told from a population of curves that rise gradually.
+other axis. \textbf{A}, the marginals along stability, each shifted so that its own
+midpoint lies at zero: nine nested central quantile bands across combinations
+(5--95\% to 45--55\%, the fill darkening towards the median) and the mean over
+combinations (black), drawn over the offsets at which at least 60\% of the curves are
+defined; the vertical dot-dashed red line is the alignment point.
+\textbf{B}, the same along $\eta$.
+Aligning removes the spread of midpoints, which is what the unaligned mean of Extended
+Data Figs.~6A and 6B averages over, so a population of thresholds at different places
+can be told from a population of curves that rise gradually.
+
+\paragraph{Extended Data Fig.~6.}
+\emph{The same marginals before alignment.} The same 440 combinations and the same
+quantities as Fig.~5, each curve drawn against its own axis value rather than against
+the offset from its midpoint. \textbf{A}, the marginals along stability: nine nested
+central quantile bands across combinations (5--95\% to 45--55\%, the fill darkening
+towards the median), the mean over combinations (black) and the identity (dot-dashed
+red). \textbf{B}, the same along $\eta$. These are the panels the alignment of Fig.~5
+is to be read against: the step in the stability marginal is present in the individual
+curves and is blurred here only because their midpoints lie at different places.
 
 %% ===========================================================================
 \section{Generation of Extended Data Fig.~1: two forms of rescue, sterile and pathogenic help branches}
@@ -1893,17 +2031,18 @@ panels and the tables for all of them are given here; Sections~\ref{sec:fig3}
 and~\ref{sec:figS06} give what is specific to Fig.~3A, 3B and Extended Data Fig.~2A, 2B and to Supplementary Fig.~2.
 
 %% ---- from docs/methods_parts/core.tex, lines 608-703
-Scripts \texttt{figure\_scripts/Fig\_3.R} and \texttt{figure\_scripts/Extended\_Data\_Fig\_2.R} (Fig.~3A, 3B and Extended Data Fig.~2A, 2B, sterile and pathogenic help phase portraits),
-\texttt{figure\_scripts/Extended\_Data\_Fig\_1.R} (sterile and pathogenic help shifts and gaps) and
-\texttt{figure\_scripts/Supplementary\_Fig\_2.R} (pathogenic harm phase portraits, shifts and gaps), all drawing with
+Scripts \texttt{paper\_fig\_v2\_03.R} (Fig.~3A, 3B, sterile help phase portraits),
+\texttt{paper\_fig\_v2\_ED02.R} (Extended Data Figs.~2A, 2B, pathogenic help phase portraits),
+\texttt{paper\_fig\_S01.R} (sterile and pathogenic help shifts and gaps) and
+\texttt{paper\_fig\_S06.R} (pathogenic harm phase portraits, shifts and gaps), all drawing with
 \texttt{lib/fig\_skeleton.R}. They read the skeleton and rescue files of their branch
 and the parameter grids, and integrate only the example combinations.
 
 \emph{Populations.} The bistable violins and the gap panels (Extended Data Figs.~1A, 1C, 1D, 1F; Supplementary Figs.~2C, 2E) use the bistable combinations with a measured rescue
 gap; the ON\_mono violins (Extended Data Figs.~1B, 1E; Supplementary Fig.~2D) use all ON\_mono combinations (mono\_A, which would add further panels,
 is empty in every branch). Each branch draws one Tregs-effect class: the sterile branch
-holds help and neutral combinations in one file, and \texttt{figure\_scripts/Fig\_3.R}, \texttt{figure\_scripts/Extended\_Data\_Fig\_2.R} and
-\texttt{figure\_scripts/Extended\_Data\_Fig\_1.R} keep the
+holds help and neutral combinations in one file, and \texttt{paper\_fig\_v2\_03.R},
+\texttt{paper\_fig\_v2\_ED02.R} and \texttt{paper\_fig\_S01.R} keep the
 help ones, so that all branches show a single class. Starting from the branch
 (Table~\ref{M-tab:gate} of the Methods): sterile help 33,491 bistable, of which 4 have no gap, so 33,487
 drawn, and 9,884 ON\_mono; pathogenic
@@ -2102,7 +2241,7 @@ Fig.~4 asks what a brake buys at fixed damage. Extended Data Fig.~4 asks the pri
 question --- what raising $\beta_r$ does on its own --- over the sweep's own grid, with Tregs
 OFF throughout. Both quantities it draws are properties of a \emph{steady state}, so they are
 read from the fixed points the sweep already stores and nothing is integrated
-(\texttt{pipeline/45\_beta\_effero\_tradeoff.R}, \texttt{figure\_scripts/Extended\_Data\_Fig\_4.R}).
+(\texttt{pipeline/45\_beta\_effero\_tradeoff.R}, \texttt{paper\_fig\_S03.R}).
 
 \paragraph{Population.} Every pathogenic combination whose Tregs-OFF system is bistable
 (\texttt{n\_field\_stable\_off} $\ge 2$) with an increasing threshold direction, a finite
@@ -2134,7 +2273,7 @@ $P(P_{LP}^{\mathrm{SS}} < 1) \ge 0.35$ grows from 0.0015 at $r_P = 0.08$ to 0.00
 $r_P = 0.32$ and 0.0085 at $r_P = 0.48$, while the epithelium chance at that $\beta_r$ falls
 from 0.39 to 0.11 and then 0.04. At $r_P = 0.48$ the pathogen chance never exceeds 0.37, so a
 higher target is out of reach at any aggression on the grid.
-% from: figure_scripts/Extended_Data_Fig_4.R, P_CUT=1
+% from: paper_fig_S03.R, P_CUT=1
 
 \paragraph{What it does not say.} The chance is over the steady states a parameter set can
 settle on, not over the initial injuries that reach them: it counts what is possible, not how
@@ -2176,7 +2315,7 @@ the thin routes stay visible.
 %% ===========================================================================
 \label{sec:figS04}
 
-It is drawn by \texttt{figure\_scripts/Extended\_Data\_Fig\_5.R}.
+It is drawn by \texttt{paper\_fig\_S04.R}.
 
 %% ===========================================================================
 \section{Generation of Extended Data Fig.~7: where the rescue probability is gained, and its spread}
@@ -2190,7 +2329,8 @@ Table~\ref{tab:imp-flow}), each with equal weight. Panels A and B are the one-st
 differences $\Delta_s \bar P$ and $\Delta_\eta \bar P$; panels C--F are four single
 units, each drawn as its two marginals with a rule at the midpoint of each curve.
 The marginal curves of the whole population, with their mean and quantile fan, and
-the same curves aligned on their midpoints, are Fig.~5. The step
+the same curves aligned on their midpoints, are Extended Data Fig.~6 and Fig.~5
+respectively. The step
 medians and ranges, the last-step increase of stability and the mean curves are the
 pooled column of Table~\ref{tab:imp-steps}; the sterile and pathogenic-help columns of
 that table give the same quantities per branch, where the pattern is the same (areas
@@ -2238,7 +2378,7 @@ share (12.33\% against 12.49\%) and in the rescue-gap distribution of its bistab
 combinations (fraction above one lattice step 26.19\% against 26.66\%; two-sample
 Kolmogorov--Smirnov $D = 0.0047$, $p = 0.95$). Every measured combination returned a result
 (no failures in either branch).
-%% from: pipeline/24_numbers_load_balance_boundary.R, blocks "pool", "notes"
+%% from: pipeline/24_numbers_fig04_05.R, blocks "pool", "notes"
 
 \emph{One Treg-effect class.} The two pools are not matched in effect. The sterile branch is
 defined by $r_P = 0$ alone and carries its help and neutral combinations together, whereas the
@@ -2314,7 +2454,7 @@ $G_X > 0$; the rescue gap is finite, not censored and $> 1.01\times0.078125$ (ga
 lattice floor, including exact zeros, are excluded: the bisection did not separate the two
 thresholds there, and a logarithmic axis cannot show 0). Table~\ref{tab:gainledger} gives the
 counts per step.
-%% from: pipeline/24_numbers_load_balance_boundary.R, blocks "ledger", "q_kind"
+%% from: pipeline/24_numbers_fig04_05.R, blocks "ledger", "q_kind"
 \begin{table}[H]
 \centering
 \caption{Rows behind Supplementary Fig.~1B (sterile, the 8{,}241 help-class combinations of the round-1
@@ -2357,7 +2497,7 @@ rows sampled without replacement (seed 1) from the kept rows pooled over the
 coordinates of each panel, five sterile and six pathogenic (13{,}970 sterile rows,
 15{,}715 pathogenic), in gray; the fits are colored by coordinate.
 Both axes are logarithmic; the $y$ range is the union of the two panels' ranges and is shared.
-%% from: pipeline/24_numbers_load_balance_boundary.R, block "stats"
+%% from: pipeline/24_numbers_fig04_05.R, block "stats"
 \begin{table}[H]
 \centering
 \caption{Supplementary Figs.~1B, 1C: per coordinate, kept rows, Spearman $\rho$ of $G_X$ against the rescue
@@ -2420,7 +2560,7 @@ $10^{-3}$ to 1{,}000, the window of panel A, with the solver settings above. The
 trajectory is assigned to, which the brackets under panel A group them by, is the classifier's
 label of its initial condition and not its position at the end of that window; the classifier
 integrates to 12{,}000.
-%% from: source_data/Supplementary_Fig_1_example.csv
+%% from: data/paper_fig_05_example.csv
 
 \emph{Boundaries in time (A).} Along the trajectory from the lowest initial condition (which
 resolves under both conditions, so both boundaries remain defined), at 60 sample times (20 equally
@@ -2466,7 +2606,7 @@ inside the corridor, the high-burden attractor without Tregs ($E_h = 69.4$, $M_1
 low-burden attractor with Tregs ($E_h = 98.7$, $M_1 = 0.73$); from above, the high-burden
 attractor under both (Tregs ON: $E_h = 79.0$, $M_1 = 14.8$). Three of the six therefore reach the
 low-burden attractor and three the high-burden one.
-%% from: source_data/Supplementary_Fig_1_example_final_states.csv
+%% from: data/paper_fig_05_example_final_states.csv
 
 \subsection{Legend}
 
@@ -2497,7 +2637,7 @@ Spearman $\rho$ per coordinate (all $p < 10^{-200}$). The vertical axis is the r
 
 %% ===========================================================================
 %% docs/methods_parts/fig04.tex -- Figure 6 of the manuscript and of the captions
-%% document (figure_scripts/Fig_4.R) and Supplementary Figure S04: the damage-matched comparison.
+%% document (paper_fig_06.R) and Supplementary Figure S04: the damage-matched comparison.
 %% Every number below was computed from ./data/ by
 %%   Rscript pipeline/checks/fig06_methods_numbers.R
 %% and is cited as [N§k], k = the numbered section of its printed output.
@@ -2524,7 +2664,7 @@ Table~\ref{M-tab:core-gap} of the Methods.
 \subsection{Legend}
 
 %% ---- from docs/methods_parts/core.tex, lines 731-740
-\paragraph{Supplementary Fig.~2.}
+\paragraph{Supplementary Fig.~2A, 2B.}
 As Extended Data Figs.~2A, 2B for the pathogenic harm branch (Tregs raise the low-burden
 total burden by more than 1; 5,246 gated combinations). \textbf{A}: \texttt{tau\_id} 20745,
 $K_g = 35$, $\beta_r = 0.0065$, $r_P = 0.16$ (gap 17.11).
@@ -2533,12 +2673,12 @@ $\beta_r = 0.0095$, $r_P = 0.08$. In this branch the low-burden attractor's tota
 under Tregs in every ON\_mono combination, so the example rule (largest decrease) selects
 the smallest increase ($+1.01$).
 
-\paragraph{Supplementary Fig.~2.}
+\paragraph{Supplementary Fig.~2C--2E.}
 As Extended Data Fig.~1 for the pathogenic harm branch (5,246 gated combinations).
-\textbf{A}, \textbf{C}:
+\textbf{C}, \textbf{E}:
 $n = 1{,}742$ (66\% of gaps exactly 0, 34\% positive, maximum 17.1); the low-burden
 attractor moves to higher total burden under Tregs in every combination (median $+2.49$),
-mainly through $P_{LP}$ (median $+6.31$). \textbf{B}: $n = 1{,}180$, all censored.
+mainly through $P_{LP}$ (median $+6.31$). \textbf{D}: $n = 1{,}180$, all censored.
 
 \section{Generation of Supplementary Fig.~3: Treg treatments on the combinations Tregs harm}
 \label{sec:figS07}
@@ -2550,7 +2690,7 @@ mainly through $P_{LP}$ (median $+6.31$). \textbf{B}: $n = 1{,}180$, all censore
 %   P50  = pipeline/50_harm_rescue_compute.R      (writes data/harm_rescue_data.rds)
 %   P51  = pipeline/51_harm_explore_sample.R      (writes data/harm_explore_cache.rds)
 %   NUM  = pipeline/checks/harm_methods_numbers.R (gate, dip landmarks, thresholds)
-%   S07  = figure_scripts/Supplementary_Fig_3.R console output, source_data/Supplementary_Fig_3_*.csv
+%   S07  = paper_fig_S07.R console output, data/paper_fig_S06_*.csv
 %   CHK1 = pipeline/checks/harm_check_delay_without_extinction.R
 %   CHK2 = pipeline/checks/harm_check_load_at_dstar.R
 % ============================================================================
@@ -2744,7 +2884,7 @@ only 7--8 combinations, with a median separation of 0.10--0.12 decades.
 \centering
 \caption{Bisected thresholds per treatment and boundary over the 1,745 harmed
 combinations. ``Fraction'' is the number with a threshold divided by 1,745 (the
-plateau height of the curves in Supplementary Fig.~2C). Fold change is measured away from the
+plateau height of the curves in Supplementary Fig.~3C). Fold change is measured away from the
 untreated arm: $d^\ast$ itself for the delay, $m_{t,d}$ for $\tau_{t,d}$, $1/m_{10}$ and
 $1/m_{t,a}$ for $\tau_{10}$ and $\tau_{t,a}$.}
 \label{tab:harm_thr}
@@ -2809,7 +2949,7 @@ $\log_{10}d^\ast$ on $\log_{10}t_{\mathrm{dip}}$, 1.126 (95\% confidence interva
 1.107--1.146). No combination whose Tregs-OFF arm is not extinct has a delay
 threshold (Table~\ref{tab:harm_cross}), so the selection to extinct points is a
 property of the data and not a filter.
-% from: source_data/Supplementary_Fig_3_delay_fit.csv; S07 console
+% from: data/paper_fig_S06_delay_fit.csv; S07 console
 
 \paragraph{Panel C: cumulative conversion by the three rate treatments.}
 For each rate treatment and boundary, the bisected thresholds were converted to
@@ -2864,7 +3004,7 @@ $\tau_{t,a}$ & harm$\to$neutral & 1{,}459 & 211 & 2 & 12 & 6 & 0.053 \\
 $\tau_{t,a}$ & harm$\to$help & 707 & 238 & 2 & 12 & 6 & $-0.073$ \\
 \bottomrule
 \end{tabular}
-% from: source_data/Supplementary_Fig_3_dose_table.csv
+% from: data/paper_fig_S06_dose_table.csv
 \end{table}
 On the ladder (not bisected), the class reached first is later left again at a
 larger intervention in 432 ($\tau_{10}$), 318 ($\tau_{t,d}$) and 466
@@ -2910,7 +3050,7 @@ $\tau_{t,a}$ & extinct & 7 & 25 & 214 \\
 % from: CHK1
 \end{table}
 
-\paragraph{What orders the departure from the identity in Supplementary Fig.~2B.}
+\paragraph{What orders the departure from the identity in Supplementary Fig.~3B.}
 For each of the 189 points the Tregs-OFF arm was re-integrated (same settings)
 and the pathogen load it carries at $t=d^\ast$ was read off. All 189 arms reach
 the absorbing state and none regrows after first crossing the floor. The ratio
@@ -2963,11 +3103,14 @@ $\tau_{t,a}\times0.53$.
 \section{Figures, scripts and data}
 \label{sec:fig-script-data}
 
-\begin{longtable}{@{}p{0.13\linewidth}p{0.29\linewidth}p{0.26\linewidth}p{0.24\linewidth}@{}}
-\caption{Figure, figure script (in \texttt{figure\_scripts/}; shared drawing code in \texttt{lib/}),
+\begin{longtable}{@{}p{0.11\linewidth}p{0.25\linewidth}p{0.29\linewidth}p{0.27\linewidth}@{}}
+\caption{Figure, figure script (repository root; shared drawing code in \texttt{lib/}),
 data files read from \texttt{data/}, and the pipeline stages that write them. All
 scripts also read the kinetic grids \texttt{data/tau\_grid\_v6\_1..5.rds} where
-parameters are needed.}\label{tab:fig-script-data}\\
+parameters are needed. Every figure is written into \texttt{./figures/}
+(\texttt{main/}, \texttt{extended\_data/}, \texttt{supplementary\_information/}); the
+row halves of the stacked figures go to \texttt{figures/\_rows/} and the hand-made
+assets of Figs.~1 and~6 live in \texttt{figures/\_sources/}.}\label{tab:fig-script-data}\\
 \toprule
 Figure & Script & Data read & Written by\\\midrule
 \endfirsthead
@@ -2976,21 +3119,22 @@ Figure & Script & Data read & Written by\\\midrule
 \endhead
 \bottomrule
 \endfoot
-Fig.~2 & \texttt{Fig\_2.R} & \texttt{effero\_knockout.rds}; for F, G also \texttt{effero\_fg\_extra.rds}, \texttt{effero\_fg\_extra2.rds} & \texttt{pipeline/06\_effero\_knockout.R} (the additional units: with \texttt{UNITS\_FILE} from \texttt{06b\_effero\_fg\_extra\_units.R})\\
-Figs.~3A, 3B; Extended Data Figs.~2A, 2B & \texttt{Fig\_3.R}, \texttt{Extended\_Data\_Fig\_2.R}, \texttt{lib/fig\_skeleton.R} & \texttt{skeleton\_sterile.rds}, \texttt{rescue\_sterile.rds}, \texttt{skeleton\_pathogenic\_help.rds}, \texttt{rescue\_pathogenic\_help.rds} & \texttt{pipeline/03\_select.R}\\
-Fig.~3C; Extended Data Fig.~2C & \texttt{Fig\_3.R}, \texttt{Extended\_Data\_Fig\_2.R}, \texttt{lib/fig\_load\_balance.R} & \texttt{load\_balance\_sterile.rds}, \texttt{load\_balance\_pathogenic\_help.rds} & \texttt{pipeline/20\_load\_balance.R} (from \texttt{rescue\_*}, \texttt{skeleton\_*}, \texttt{selected\_big.rds})\\
-Fig.~4 & \texttt{Fig\_4.R}, \texttt{lib/fig\_damage\_matched.R}, \texttt{lib/fig\_demo\_case.R} & \texttt{fig04\_gated\_units.rds}, \texttt{fig04\_damage\_matched\_gated.rds}, \texttt{fig04b\_v3\_trajectories.rds} (Extended Data Fig.~5 also reads \texttt{fig06\_first\_peak.rds}; the fourth arm of the Methods, \texttt{aux\_gated\_fourth\_arm.rds}, is read by the numbers script only) & \texttt{pipeline/43\_damage\_matched\_gated\_units.R}, \texttt{40\_damage\_matched.R} (\texttt{cluster/damage\_matched\_gated.sh}), \texttt{41\_damage\_matched\_trajectories.R}, \texttt{42\_first\_peak.R}; \texttt{pipeline/48\_gated\_fourth\_arm.R}\\
-Fig.~5; Extended Data Fig.~6 & \texttt{Fig\_5.R}, \texttt{lib/fig\_imperfect\_treg.R} & \texttt{fig05\_switch\_prob\_cells.rds}, \texttt{fig05\_switch\_prob\_units.rds}, \texttt{fig05\_units.csv} & \texttt{pipeline/60}--\texttt{63\_imperfect\_*.R}\\
-Fig.~6 & none: drawn by hand in BioRender from literature dates; kept as the image \texttt{Fig\_6.png} & --- & ---\\
-Extended Data Fig.~1 & \texttt{Extended\_Data\_Fig\_1.R}, \texttt{lib/fig\_skeleton.R} & \texttt{skeleton\_sterile.rds}, \texttt{rescue\_sterile.rds}, \texttt{skeleton\_pathogenic\_help.rds}, \texttt{rescue\_pathogenic\_help.rds} & \texttt{pipeline/03\_select.R}\\
-Extended Data Fig.~3 & \texttt{Extended\_Data\_Fig\_3.R}, \texttt{lib/fig\_load\_balance.R} & as Fig.~3C and Extended Data Fig.~2C & \texttt{pipeline/20\_load\_balance.R}\\
-Extended Data Fig.~4 & \texttt{Extended\_Data\_Fig\_4.R} & \texttt{fig\_beta\_effero.rds} & \texttt{pipeline/45\_beta\_effero\_tradeoff.R} (from \texttt{fp\_big\_batch\_*.rds})\\
-Extended Data Fig.~5 & \texttt{Extended\_Data\_Fig\_5.R}, \texttt{lib/fig\_damage\_matched.R} & as Fig.~4 & as Fig.~4\\
-Extended Data Fig.~6 & \texttt{Extended\_Data\_Fig\_6.R}, \texttt{lib/fig\_imperfect\_treg.R} & as Fig.~5 & \texttt{pipeline/60}--\texttt{63\_imperfect\_*.R}\\
-Extended Data Fig.~7 & \texttt{Extended\_Data\_Fig\_7.R}, \texttt{lib/fig\_imperfect\_treg.R} & as Fig.~5 & \texttt{pipeline/60}--\texttt{63\_imperfect\_*.R}\\
-Supplementary Fig.~1 & \texttt{Supplementary\_Fig\_1.R}, \texttt{lib/fig\_boundary\_gain.R}, \texttt{lib/corridor\_defs.R} & \texttt{corridor\_q\_sterile\_round1.rds}, \texttt{corridor\_q\_pathogenic\_help.rds}, \texttt{cache\_bnd\_v6\_\ldots\_cheb1.rds} & \texttt{pipeline/21}--\texttt{23\_corridor\_*.R}; cache by \texttt{lib/corridor\_defs.R} when \texttt{Supplementary\_Fig\_1.R} first runs\\
-Supplementary Fig.~2 & \texttt{Supplementary\_Fig\_2.R}, \texttt{lib/fig\_skeleton.R} & \texttt{skeleton\_pathogenic\_harm.rds}, \texttt{rescue\_pathogenic\_harm.rds} & \texttt{pipeline/03\_select.R}\\
-Supplementary Fig.~3 & \texttt{Supplementary\_Fig\_3.R} & \texttt{harm\_rescue\_data.rds}, \texttt{harm\_explore\_cache.rds}, \texttt{skeleton\_pathogenic\_harm.rds} (panels D--G re-integrated) & \texttt{pipeline/50\_harm\_rescue\_compute.R}, \texttt{51\_harm\_explore\_sample.R}\\
+Fig.~1 & none: model diagram, drawn by hand; kept as the image \texttt{figures/\_sources/Fig\_1\_model\_diagram.png} & --- & ---\\
+Fig.~2 & \texttt{paper\_fig\_02.R} & \texttt{effero\_knockout.rds} (intact arms), \texttt{taueff\_knockout.rds} (knockout arm); for F, G also \texttt{effero\_fg\_extra.rds}, \texttt{effero\_fg\_extra2.rds}, \texttt{effero\_fg\_extra3.rds} and \texttt{taueff\_fgx\_combined.rds} & \texttt{pipeline/06\_effero\_knockout.R} and \texttt{pipeline/06c\_taueff\_knockout.R} (the additional units: both with \texttt{UNITS\_FILE}, from \texttt{06b\_effero\_fg\_extra\_units.R})\\
+Fig.~3 & \texttt{paper\_fig\_v2\_03.R}, \texttt{lib/fig\_skeleton.R}, \texttt{lib/fig\_load\_balance.R} & \texttt{skeleton\_sterile.rds}, \texttt{rescue\_sterile.rds}, \texttt{load\_balance\_sterile.rds}, \texttt{load\_balance\_pathogenic\_help.rds}, \texttt{selected\_big.rds} & \texttt{pipeline/03\_select.R}; \texttt{pipeline/20\_load\_balance.R} (from \texttt{rescue\_*}, \texttt{skeleton\_*}, \texttt{selected\_big.rds})\\
+Fig.~4 & \texttt{paper\_fig\_06.R}, \texttt{lib/fig\_damage\_matched.R}, \texttt{lib/fig\_demo\_case.R} & \texttt{fig04\_gated\_units.rds}, \texttt{fig04\_damage\_matched\_gated.rds}, \texttt{fig04b\_v3\_trajectories.rds} (Extended Data Fig.~5 also reads \texttt{fig06\_first\_peak.rds}; the fourth arm of the Methods, \texttt{aux\_gated\_fourth\_arm.rds}, is read by the numbers script only) & \texttt{pipeline/43\_damage\_matched\_gated\_units.R}, \texttt{40\_damage\_matched.R} (\texttt{cluster/damage\_matched\_gated.sh}), \texttt{41\_damage\_matched\_trajectories.R}, \texttt{42\_first\_peak.R}; \texttt{pipeline/46\_gated\_fourth\_arm.R}\\
+Fig.~5; Extended Data Fig.~6 & \texttt{paper\_fig\_07\_row1.R}, \texttt{lib/fig\_imperfect\_treg.R} & \texttt{fig05\_switch\_prob\_cells.rds}, \texttt{fig05\_switch\_prob\_units.rds}, \texttt{fig05\_units.csv} & \texttt{pipeline/60}--\texttt{63\_imperfect\_*.R}\\
+Fig.~6 & none: drawn by hand in BioRender from literature dates; kept as the image \texttt{figures/\_sources/Fig\_6\_biorender\_export.png} & --- & ---\\
+Extended Data Fig.~1 & \texttt{paper\_fig\_S01.R}, \texttt{lib/fig\_skeleton.R} & \texttt{skeleton\_sterile.rds}, \texttt{rescue\_sterile.rds}, \texttt{skeleton\_pathogenic\_help.rds}, \texttt{rescue\_pathogenic\_help.rds} & \texttt{pipeline/03\_select.R}\\
+Extended Data Fig.~2 & \texttt{paper\_fig\_v2\_ED02.R}, \texttt{lib/fig\_skeleton.R}, \texttt{lib/fig\_load\_balance.R} & \texttt{skeleton\_pathogenic\_help.rds}, \texttt{rescue\_pathogenic\_help.rds}, \texttt{load\_balance\_sterile.rds}, \texttt{load\_balance\_pathogenic\_help.rds}, \texttt{selected\_big.rds} & as Fig.~3\\
+Extended Data Fig.~3 & \texttt{paper\_fig\_S02.R}, \texttt{lib/fig\_load\_balance.R} & as Fig.~3C and Extended Data Fig.~2C & \texttt{pipeline/20\_load\_balance.R}\\
+Extended Data Fig.~4 & \texttt{paper\_fig\_S03.R} & \texttt{fig\_beta\_effero.rds} & \texttt{pipeline/45\_beta\_effero\_tradeoff.R} (from \texttt{fp\_big\_batch\_*.rds})\\
+Extended Data Fig.~5 & \texttt{paper\_fig\_S04.R}, \texttt{lib/fig\_damage\_matched.R} & as Fig.~4 & as Fig.~4\\
+Extended Data Fig.~6 & \texttt{paper\_fig\_S10.R}, \texttt{lib/fig\_imperfect\_treg.R} & as Fig.~5 & \texttt{pipeline/60}--\texttt{63\_imperfect\_*.R}\\
+Extended Data Fig.~7 & \texttt{paper\_fig\_S05.R}, \texttt{lib/fig\_imperfect\_treg.R} & as Fig.~5 & \texttt{pipeline/60}--\texttt{63\_imperfect\_*.R}\\
+Supplementary Fig.~1 & \texttt{paper\_fig\_05.R}, \texttt{lib/fig\_boundary\_gain.R}, \texttt{lib/corridor\_defs.R} & \texttt{corridor\_q\_sterile\_round1.rds}, \texttt{corridor\_q\_pathogenic\_help.rds}, \texttt{cache\_bnd\_v6\_\ldots\_cheb1.rds} & \texttt{pipeline/21}--\texttt{23\_corridor\_*.R}; cache by \texttt{lib/corridor\_defs.R} when \texttt{paper\_fig\_05.R} first runs\\
+Supplementary Fig.~2 & \texttt{paper\_fig\_S06.R}, \texttt{lib/fig\_skeleton.R} & \texttt{skeleton\_pathogenic\_harm.rds}, \texttt{rescue\_pathogenic\_harm.rds} & \texttt{pipeline/03\_select.R}\\
+Supplementary Fig.~3 & \texttt{paper\_fig\_S07.R} & \texttt{harm\_rescue\_data.rds}, \texttt{harm\_explore\_cache.rds}, \texttt{skeleton\_pathogenic\_harm.rds} (panels D--G re-integrated) & \texttt{pipeline/50\_harm\_rescue\_compute.R}, \texttt{51\_harm\_explore\_sample.R}\\
 \end{longtable}
 
 Upstream of all branch files: \texttt{pipeline/00\_parameter\_grids.R} (the stored grids;
@@ -2999,11 +3143,11 @@ via \texttt{02\_assemble.R}, and \texttt{03\_select.R} $\to$ \texttt{selected\_b
 \texttt{skeleton\_<branch>.rds}, \texttt{rescue\_<branch>.rds}. Every number of
 Sections~\ref{M-sec:model}--\ref{M-sec:classification} and of
 Figs.~3A, 3B, Extended Data Figs.~2A, 2B, Extended Data Fig.~1 and Supplementary Fig.~2 is printed by \texttt{pipeline/census\_core.R};
-those of Fig.~3C, Extended Data Figs.~2C and~3 and Supplementary Fig.~1 by \texttt{pipeline/24\_numbers\_load\_balance\_boundary.R}; of Fig.~4
-and Extended Data Fig.~5 by \texttt{pipeline/checks/damage\_matched\_numbers.R}; of Fig.~5 and Extended Data Figs.~6 and~7 by \texttt{pipeline/checks/imperfect\_numbers.R}; of Supplementary Fig.~3 by
+those of Fig.~3C, Extended Data Figs.~2C and~3 and Supplementary Fig.~1 by \texttt{pipeline/24\_numbers\_fig04\_05.R}; of Fig.~4
+and Extended Data Fig.~5 by \texttt{pipeline/checks/fig06\_methods\_numbers.R}; of Fig.~5 and Extended Data Figs.~6 and~7 by \texttt{pipeline/checks/imperfect\_numbers.R}; of Supplementary Fig.~3 by
 \texttt{pipeline/checks/harm\_methods\_numbers.R} and the two diagnostic scripts in
-\texttt{pipeline/checks/}; of Fig.~2 by \texttt{figure\_scripts/Fig\_2.R}
-(\texttt{source\_data/Fig\_2\_*.csv}).
+\texttt{pipeline/checks/}; of Fig.~2 by \texttt{paper\_fig\_02.R}
+(\texttt{data/paper\_fig\_02\_*.csv}).
 
 \end{document}
 

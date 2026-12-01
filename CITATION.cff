@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper and this repository."
 title: "Code and data for: Cell-mediated immune regulation may have evolved before adaptive immunity in jawed vertebrates: a modeling study"
 type: software
-version: 1.1.0
-date-released: 2026-11-29
+version: 1.2.0
+date-released: 2026-12-01
 license: MIT
 repository-code: "https://github.com/burcutepekule/ancestral_tregs"
 doi: "10.5281/zenodo.24202660"

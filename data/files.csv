@@ -13,10 +13,6 @@ rescue_pathogenic_help,,17495,18,1,2.27
 rescue_pathogenic_harm,,5246,18,1,0.69
 effero_knockout,,1763998,17,2,49.98
 effero_knockout_units,,10500,5,1,0.27
-effero_fg_extra,,671996,17,1,18.95
-effero_fg_extra_units,,4000,6,1,0.19
-effero_fg_extra2,,386400,17,1,10.87
-effero_fg_extra2_units,,2600,6,1,0.13
 fig04_gated_units,,75000,10,1,5.31
 fig04_damage_matched_gated,,52010,108,1,26.93
 fig06_first_peak,,11940,11,1,2.02
@@ -41,3 +37,7 @@ harm_rescue_data,thresh,7591,14,3,8.02
 harm_rescue_data,settings,1,18,3,8.02
 harm_explore_cache,key,1,12,2,5.04
 harm_explore_cache,tr,420000,5,2,5.04
+effero_fg_extra,,2167185,17,2,61.02
+effero_fg_extra_units,,12900,6,1,0.63
+taueff_knockout,,1543497,18,1,38.01
+taueff_fgx_combined,,119511,18,1,2.95

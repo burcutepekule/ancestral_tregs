@@ -68,14 +68,40 @@ Sizes are of the CSV files. "Stage" is the script in `pipeline/` that wrote the 
 | `skeleton_pathogenic_harm` | 5,246 | the same for pathogenic combinations in which Tregs raise it | `03` |
 | `rescue_<branch>` (three files) | as above | an 18-column extract of the same rows: thresholds, directions, class, effect and rescue gap | `03` |
 
-### Fig. 2: efferocytosis knockout
+### Fig. 2: efferocytosis-driven regulation knockout
+
+Fig. 2 compares two arms of the same system: efferocytosis intact, and the
+**efferocytosis-driven regulation of macrophages removed**, `tau_eff = 0`, with the
+clearance rate `g(Ea + En)` left intact. Because `g` survives, the knockout arm still
+depends on `Kg` and is integrated at every `Kg`, so each unit carries **14 arms** (7
+intact + 7 knockout) × 21 initial conditions. The intact arms come from
+`effero_knockout` and the knockout arms from `taueff_knockout`; the older
+whole-efferocytosis arm of `effero_knockout` (`eff_ko = 0`, `Kg` is `NA`) is still shipped
+but the figure drops it.
 
 | table | rows | what it is | stage |
 |---|---|---|---|
-| `effero_knockout` (2 parts) | 1,763,998 | one row per integration: 10,500 units (kinetic vector, `beta_ros`, `r_L_P`) × 8 arms (seven levels of `Kg` with efferocytosis intact, `eff_ko = 1`, and one knockout arm, `eff_ko = 0`) × 21 initial conditions `Eh0`. Columns: the final state (`Eh`, `PLP`, `En`, `M1`, `R`, `Ea`) and the total burden `comp`. | `06` |
+| `effero_knockout` (2 parts) | 1,763,998 | one row per integration: 10,500 units (kinetic vector, `beta_ros`, `r_L_P`) × 8 arms (seven levels of `Kg` with efferocytosis intact, `eff_ko = 1`, and one whole-efferocytosis knockout arm, `eff_ko = 0`) × 21 initial conditions `Eh0`. Columns: the final state (`Eh`, `PLP`, `En`, `M1`, `R`, `Ea`) and the total burden `comp`. Fig. 2 uses the seven intact arms. | `06` |
 | `effero_knockout_units` | 10,500 | the units that were drawn | `06` |
-| `effero_fg_extra`, `effero_fg_extra2` | 671,996; 386,400 | the same for the additional pathogenic units used in panels F and G only | `06`, `06b` |
-| `effero_fg_extra_units`, `effero_fg_extra2_units` | 4,000; 2,600 | the additional units | `06b` |
+| `taueff_knockout` | 1,543,497 | the `tau_eff = 0` arm of the same 10,500 units, at each of the seven `Kg` (`arm = FBKO_Kg<nn>`, `tau_eff_ko = 1`), × 21 `Eh0`. Same columns, matched to `effero_knockout` unit by unit through `uid`. | `06c` |
+| `effero_fg_extra` (2 parts) | 2,167,185 | the intact arms of the 12,900 additional pathogenic units used in panels F and G only | `06b`, `06` |
+| `effero_fg_extra_units` | 12,900 | the additional units | `06b` |
+| `taueff_fgx_combined` | 119,511 | the `tau_eff = 0` arm of the 813 additional units that pass the F/G gate (a low-burden basin at one or more `Kg`). Its `uid` is the id the `06c` round gave the unit, which for the units of the first two allocation passes is not their `effero_fg_extra` `uid`; match the two tables on (`batch`, `row_ind`, `beta_ros`, `r_L_P`), as `Fig_2.R` does. | `06c` |
+
+**Provenance of the 12,900 extra units.** They are deposited as one table and
+`pipeline/06b_effero_fg_extra_units.R` now draws the whole 12,900 in a single allocation
+pass, but the deposited draw was in fact accumulated over three passes of that script
+(4,000 + 2,600 + 6,600 = 13,200 units drawn; their `uid` runs in three blocks, 100001-,
+200001- and 300001-). Of those, **12,900 were integrated and 300 were not**: the
+integration run of stage `06` for the second pass stopped at its wall-clock limit
+(`DEADLINE_H`) after 23 of its 26 chunks, leaving 300 of its 2,600 units unrun. Only the
+12,900 that have results are deposited, so the unit table and the result table hold
+exactly the same units. The 300 that were dropped are the last 300 rows of that pass's
+shuffled unit table, i.e. a random subset of its cells, so their loss does not skew the
+allocation. Re-running the rewritten
+script produces an **equivalent** draw, not the identical one: the greedy allocation
+reaches almost the same per-cell counts (140 of the 12,900 units, about 1%, land in a
+different cell) and the kinetic vectors inside each cell are drawn afresh.
 
 ### Fig. 4 and Extended Data Fig. 5: damage-matched comparison
 

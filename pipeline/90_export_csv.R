@@ -37,9 +37,10 @@ SHIP = c(
   "selected_big",
   "skeleton_sterile", "skeleton_pathogenic_help", "skeleton_pathogenic_harm",
   "rescue_sterile", "rescue_pathogenic_help", "rescue_pathogenic_harm",
-  ## efferocytosis knockout, Fig. 2 (pipeline/06, 06b)
+  ## efferocytosis knockout, Fig. 2 (pipeline/06, 06b, 06c)
   "effero_knockout", "effero_knockout_units",
-  "effero_fg_extra", "effero_fg_extra_units", "effero_fg_extra2", "effero_fg_extra2_units",
+  "effero_fg_extra", "effero_fg_extra_units",
+  "taueff_knockout", "taueff_fgx_combined",
   ## damage-matched comparison, Fig. 4 and Extended Data Fig. 5 (pipeline/40-48)
   "fig04_gated_units", "fig04_damage_matched_gated", "fig06_first_peak", "fig06_window_damage",
   "aux_gated_fourth_arm",

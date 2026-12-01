@@ -42,8 +42,9 @@ the figure methods'' are numbers in that document.
 
 \emph{Conventions.} \emph{Tregs OFF} and \emph{Tregs ON} denote the two Treg
 conditions of one parameter combination (Section~\ref{sec:model}); in Fig.~2
-alone, ON and OFF refer to efferocytosis intact and knocked out. An \emph{initial
-condition} is a state at $t = 0$; a \emph{final state} is the state at the end of an
+alone, ON and OFF refer to efferocytosis-driven regulation intact and knocked out,
+debris clearance being intact in both arms (Section~\ref{sec:model-mods}). An
+\emph{initial condition} is a state at $t = 0$; a \emph{final state} is the state at the end of an
 integration (not a time average, unless a tail mean is stated). All
 model quantities are dimensionless state units (Section~\ref{sec:units}); time is in model
 time units. Large integers carry thousands separators; percentages are of the
@@ -56,8 +57,8 @@ the repository root.
 \label{sec:model}
 
 %% ===========================================================================
-%% core.tex -- the model, the parameter sweep, the gate, and Figure 3 with Supplementary
-%% Figures S01, S06.
+%% core.tex -- the model, the parameter sweep, the gate, and Figure 3 with Extended Data
+%% Fig. 1 and Supplementary Fig. 2.
 %% Body text only (no preamble). Requires amsmath, booktabs.
 %% Every number below was recomputed on 2026-10-01 from the data files by
 %%   FP_DIR=<folder holding fp_big_batch_*.rds> Rscript pipeline/census_core.R
@@ -82,8 +83,8 @@ $dT_0/dt = -dT_r/dt$, so that $M_0 + M_1 = K_M$ and $T_0 + T_r = K_T$ for all $t
 
 With $\theta \in \{0,1\}$ switching Treg induction off or on
 (\texttt{rhs\_app} in \texttt{pipeline/01\_sweep.R} and \texttt{lib/skeleton\_defs.R};
-the two are the same function, apart from the knockout factor of
-Section~\ref{sec:model-mods}, which equals 1 everywhere but in Fig.~2),
+the two are the same function, apart from the knockout factor on the clearance rate $g$
+described below, which equals 1 in every analysis reported here),
 \begin{align}
 \frac{dP_L}{dt} &= r_P\,P_L\Big(1-\frac{P_L}{K_{L,P}}\Big) - \alpha_{\mathrm{AMP}}\,D\,P_L,\\
 \frac{dP_{LP}}{dt} &= \gamma_{B,P}\,P_L\Big(1-\frac{E_h}{K_E}\Big)\Big(1-\frac{P_{LP}}{K_{LP,P}}\Big)
@@ -123,6 +124,11 @@ close to $a_0$ for $L \ll K_g$, equal to $(a_0 + a_{\mathrm{floor}})/2$ at $L = 
 approaching $a_{\mathrm{floor}}$ for $L \gg K_g$. The same factor multiplies the
 efferocytosis-driven reversion of M1 macrophages, $\tau_{\mathrm{eff}}\,g(L)\,E_a M_1$.
 $K_{E_a}$ and $K_{E_n}$ are normalizing constants built from the intact $a_0$.
+The \texttt{lib/skeleton\_defs.R} form of \texttt{rhs\_app} carries one further factor,
+\texttt{eff\_ko}, which multiplies $g(L)$ and nothing else; it is the knockout factor
+named above, and it equals 1 in every analysis reported here, Fig.~2 included, whose
+knockout sets the sampled parameter $\tau_{\mathrm{eff}}$ to zero and leaves $g(L)$
+untouched (Section~\ref{sec:model-mods}).
 The right-hand side is evaluated at the componentwise positive part of the state,
 $\max(y, 0)$; for trajectories in the non-negative orthant this changes nothing, and
 it prevents integration round-off below the invariant manifold $P_{LP} = 0$ from
@@ -247,8 +253,11 @@ effect is defined in Sections~\ref{sec:ic-line}, \ref{sec:gate} and \ref{sec:cla
 \subsection{Modifications used by single experiments}
 \label{sec:model-mods}
 
-Three experiments change the right-hand side above, and only there: the efferocytosis
-knockout of Fig.~2 multiplies $g(L)$ by a factor $\varepsilon_{\mathrm{KO}} \in \{0, 1\}$
+Three experiments depart from the model as written above, and in no other respect: the
+efferocytosis-driven regulation knockout of Fig.~2 sets the sampled parameter
+$\tau_{\mathrm{eff}}$ to zero, removing the efferocytosis-driven M1-to-M0 flux
+$\tau_{\mathrm{eff}}\,g(L)\,E_a M_1$ without altering any term of the right-hand side,
+$g(L)$ and both clearance terms included
 (Section~\ref{F-sec:fig1-ko} of the figure methods); the Treg stability and specificity sweep of Fig.~5 and
 Extended Data Figs.~6 and~7 makes Treg reversion depend on $D$ and Treg induction read a noisy
 commensal fraction (Section~\ref{F-sec:fig7} of the figure methods); and the treatments of Supplementary Fig.~3 delay the onset of Treg induction or rescale $\tau_{10}$, $\tau_{t,d}$
@@ -548,6 +557,15 @@ commensurability condition on the Tregs-ON line (criterion (4)). A combination p
   \texttt{none}; the rationale and the per-class effect are given in
   Section~\ref{sec:excl_decreasing}.
 \end{enumerate}
+
+\emph{Terminology.} \emph{Gated} means, throughout this document, passing all four
+criteria: 141,430 combinations. The manuscript states criteria (1)--(3) as four
+Tregs-OFF criteria (i)--(iv), counting the existence of two reached attractors separately
+from their separation, and calls the 146,825 combinations that pass them the ``gated
+set''; criterion (4) is applied there as well, but later and as a separate exclusion
+(Section~\ref{sec:excl_decreasing}). The two populations differ by the 5,395
+combinations that criterion removes.
+
 The decreasing configuration is a pathogenic phenomenon whose frequency rises with $r_P$
 (36\% of the combinations passing (1)--(2) at $r_P = 0.08$, 66\% at $r_P = 0.48$);
 %% from: census [gate]
@@ -739,7 +757,7 @@ $\gap \le 1.01\times0.078125$, which includes the exact zeros; in the bisection 
 of thresholds was not separated. The floor fractions of Table~\ref{tab:core-gap} (exactly 0:
 53.1\% sterile, 58.7\% pathogenic help; at most one lattice step: 73.3\% and 78.1\%), the
 three negative pathogenic help gaps and the maxima 48.59 and 33.28 were obtained
-independently from the branch files by \texttt{pipeline/24\_numbers\_load\_balance\_boundary.R} and
+independently from the branch files by \texttt{pipeline/24\_numbers\_fig04\_05.R} and
 agree. Supplementary Fig.~1 excludes gaps at the floor (Section~\ref{F-sec:fig5} of the figure methods).
 %% from: pipeline/24_numbers_fig04_05.R, block "gap_floor"; census [gap]; re-checked at assembly
 %% from selected_big.rds (exact zeros 41,477/78,163, 8,059/13,725, 1,145/1,742)."
@@ -807,7 +825,7 @@ statistics used, and where:
 \item \emph{Medians, interquartile ranges and ranges} summarize every distribution in
   the endpoint tables. Quantiles are R \texttt{quantile} type 7 unless stated.
 \item \emph{Percentile bootstrap} (Figs.~2F, 2G; Section~\ref{F-sec:fig1-FG} of the figure methods): 95\%
-  interval of the subsampled median $S(x)$ from 400 subsamples of 13 units per stratum
+  interval of the subsampled median $S(x)$ from 400 subsamples of 19 units per stratum
   drawn with replacement (units, not pairs), seed 1.
 \item \emph{Spearman rank correlation}: Supplementary Figs.~1B, 1C, $G_X$ against the rescue gap
   (\texttt{cor.test}, \texttt{exact = FALSE}, asymptotic $p$; Table~\ref{F-tab:gainstats} of the figure methods);
@@ -822,12 +840,10 @@ statistics used, and where:
   gaps of the bistable combinations in the measured sterile subsample against the whole
   sterile pool ($D = 0.0047$, $p = 0.95$), used to check that the subsample is random,
   not to test a hypothesis about the model.
-\item \emph{Wilson score intervals} (95\%; the two figures of the appendix, panels U--X)
-  for the fraction of combinations not harmed at each treatment level, treating the
-  combinations as independent draws; all levels are evaluated on the same combinations,
-  so the intervals describe each level separately and are not a test between levels.
 \item \emph{Kernel density estimates}: bivariate Gaussian (\texttt{MASS::kde2d}, default
-  bandwidth) for the highest-density regions and modes of Figs.~2C--2E; univariate
+  bandwidth) for the highest-density regions of Figs.~2C--2E, of which only the
+  outermost level is drawn, as a contour line; the diamonds of those panels mark
+  each group's median, not a density mode; univariate
   Gaussian (R \texttt{density}, default bandwidth) for the violins of Extended Data Fig.~1
 and Supplementary Fig.~2. The histograms of Extended Data Fig.~5 are counts in
   bins on a pseudo-logarithmic axis, not densities.
@@ -881,8 +897,8 @@ where it applies; they are collected here.
   (lower $P_{LP}$ in 49.4\%), so ``lower burden'' there does not mean pathogen
   clearance. Figs.~2F, 2G pool all seven $K_g$ arms of each qualifying unit, and the
   plotted subsampled median hides a wide spread of its per-$K_g$ values
-  (Table~\ref{F-tab:fig01-FG} of the figure methods). Each point rests on 13 units per stratum (78 in F, 117
-  in G), the size of the smallest ($\bros$, $r_P$) cell after the additional draws.
+  (Table~\ref{F-tab:fig01-FG} of the figure methods). Each point rests on 19 units per stratum (114 in F,
+  171 in G), the size of the smallest ($\bros$, $r_P$) cell after the additional draws.
 \item \emph{ON\_mono is a statement about the initial-condition line.} A second stable
   Tregs-ON fixed point exists off the line in 763 of 11{,}159 sterile, 581 of 1{,}270
   pathogenic help and 554 of 1{,}180 pathogenic harm ON\_mono combinations, and three
@@ -941,8 +957,10 @@ precision given below.
 
 \emph{Computation.} Main sweep: Slurm array of 400 single-core tasks per grid (24 h wall
 time, 4 GB per core; \texttt{pipeline/cluster/sweep\_array.sh}).
-Efferocytosis knockout: 1{,}764{,}000 integrations, about 19.5 h on 10 cores (about 195
-core-hours, or about 67 s per unit per core). Damage-matched experiment (Fig.~4): Slurm array of 400 single-core
+Efferocytosis knockout (\texttt{06}, the eight arms of that stage):
+1{,}764{,}000 integrations, about 19.5 h on 10 cores (about 195 core-hours, or about
+67 s per unit per core); the run time of the seven $\tau_{\mathrm{eff}} = 0$ arms
+(\texttt{06c}, 1{,}543{,}500 integrations) was not recorded. Damage-matched experiment (Fig.~4): Slurm array of 400 single-core
 tasks (8 h wall time; about 340 integrations and 3.7 core-minutes per unit; every task
 reached the wall time), \texttt{pipeline/cluster/damage\_matched\_gated.sh}. Boundary scans of Supplementary Fig.~1: Slurm arrays of 400 single-core tasks
 (12 h wall time; about 15 core-minutes per combination); the sterile array exceeded its
@@ -962,9 +980,16 @@ stage was spot-checked by re-integrating a subset on the local installation:
   assembly merges that joined a pathogen-free fixed point to a pathogen-carrying one was
   not recorded and cannot be reported.
 \item \emph{Efferocytosis knockout} (\texttt{06\_effero\_knockout.R}): stored; the unit
-  draw re-run (all 10{,}500 units reproduced); three units (504 integrations) re-integrated,
-  every final state reproduced to within $3\times10^{-12}$ and the one failed run failing
-  again.
+  draw re-run (all 10{,}500 units reproduced); three units (504 integrations, the eight
+  arms of this stage) re-integrated, every final state reproduced to within
+  $3\times10^{-12}$ and the one failed run failing again.
+\item \emph{Efferocytosis-driven regulation knockout} (\texttt{06c\_taueff\_knockout.R}):
+  stored. It reuses the 10{,}500 units of the stage above verbatim, matched by unit key,
+  and adds seven arms per unit ($\tau_{\mathrm{eff}} = 0$ at each $K_g$; 1{,}543{,}500
+  integrations), so Fig.~2 rests on 14 arms per unit -- seven intact and seven with
+  $\tau_{\mathrm{eff}} = 0$, the \texttt{eff\_ko} arm of the stage above being unused --
+  and the three spot-checked units carry 882 integrations in all. The seven arms of this
+  stage were not re-integrated.
 \item \emph{Load balance} (\texttt{20\_load\_balance.R}): re-run in full (3{,}360
   trajectories); same combinations and initial conditions, every series of the same
   length, largest absolute difference $2.6\times10^{-4}$ in a stored value.

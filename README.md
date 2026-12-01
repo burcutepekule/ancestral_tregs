@@ -72,7 +72,7 @@ contains. Each item, and its place:
 - **Python 3 with Pillow** (`pip install pillow`), used only to stack two separately
   rendered rows into one image for Fig. 3, Extended Data Fig. 2 and Supplementary
   Fig. 2.
-- About 1.5 GB of free disk space (the CSV files, plus the `.rds` copies step 1 makes).
+- About 1.7 GB of free disk space (the CSV files, plus the `.rds` copies step 1 makes).
 - A cluster is needed only to redo the expensive stages of [section 7](#7-the-pipeline-stage-by-stage).
   Everything in section 1 runs on a laptop.
 
@@ -123,7 +123,7 @@ script in `pipeline/` that produced the data.
 | figure | what it shows | script | data it reads | stage |
 |---|---|---|---|---|
 | **Fig. 1** | diagram of the model | none: drawn by hand, `figures/main/Fig_1.png` | — | — |
-| **Fig. 2** | efferocytosis knockout: what efferocytosis-based regulation of macrophages buys | `Fig_2.R` | `effero_knockout`, `effero_fg_extra`, `effero_fg_extra2` | `06`, `06b` |
+| **Fig. 2** | efferocytosis-driven regulation knockout (`tau_eff = 0`, clearance intact): what the efferocytosis-driven regulation of macrophages buys | `Fig_2.R` | `effero_knockout`, `taueff_knockout`, `effero_fg_extra`, `taueff_fgx_combined` | `06`, `06c`, `06b` |
 | **Fig. 3** | Tregs shift both attractors and widen the range of injury the tissue recovers from (sterile). A, B: phase portraits. C: load balance. | `Fig_3.R` | `skeleton_sterile`, `rescue_sterile`, `load_balance_sterile`†, `selected_big` | `03`, `20` |
 | **Fig. 4** | damage-matched comparison: with Tregs the host can afford a stronger ROS response at equal damage | `Fig_4.R` | `fig04_gated_units`, `fig04_damage_matched_gated`, `fig06_window_damage`, `fig04b_v3_trajectories`†, `selected_big` | `43`, `40`, `44`, `41` |
 | **Fig. 5** | probability of rescue against Treg stability and specificity | `Fig_5.R` | `fig05_switch_prob_cells`, `fig05_switch_prob_units`, `fig05_units_*`, `rescue_*` | `60`–`63` |
@@ -153,7 +153,7 @@ every number in its caption, is in `docs/figure_methods.pdf`, one section per fi
 
 ## 6. The data
 
-**What is in git: the data behind every figure, as CSV.** 39 tables, 432 MB, no file
+**What is in git: the data behind every figure, as CSV.** 39 tables, 525 MB, no file
 above 40 MB. This includes the **gated set** (`selected_big`: the 146,825 parameter
 combinations that pass the bistability gate, with all their fixed points and thresholds)
 and the output of every expensive experiment. `data/README.md` describes each table.
@@ -201,7 +201,7 @@ combinations of the gated set and compares the result with the stored rows (unde
 
 | stage | figure | what it does | cost | from the shipped data? |
 |---|---|---|---|---|
-| `06_effero_knockout.R`, `06b_…` | Fig. 2 | 10,500 units × 8 arms × 21 initial conditions | about 195 core-hours | yes |
+| `06_effero_knockout.R`, `06c_taueff_knockout.R`, `06b_…` | Fig. 2 | 10,500 units × 14 arms × 21 initial conditions: `06` the seven intact arms (and a whole-efferocytosis arm the figure no longer uses), `06c` the seven `tau_eff = 0` arms, `06b` the extra pathogenic units of panels F and G | about 195 core-hours for `06`; `06c` was not separately timed, and runs 1,543,500 integrations with the same solver settings | yes |
 | `20_load_balance.R` | Fig. 3C, ED Figs. 2C, 3 | time courses of the load balance | 2 min per branch on 6 cores | yes (`make_figures.sh` runs it) |
 | `21_corridor_tzero.R` | Supp. Fig. 1 | scans of the basin boundary along each state | about 15 core-minutes per combination (cluster) | yes |
 | `22_corridor_attractors.R`, `23_corridor_position.R` | Supp. Fig. 1 | attractor coordinates, boundary position | seconds | yes |
@@ -264,7 +264,7 @@ These checks were run on the repository as it is here, starting from the CSV fil
 - **The figures come out.** `setup_data.R` then `make_figures.sh` renders all 14 computed
   figures. All 14 are identical, pixel for pixel, to the images in the manuscript and to
   what the authors' working scripts produce from the original data files (checked
-  2026-11-29, after the manuscript images were re-rendered from the final scripts).
+  2026-12-01, after the manuscript images were re-rendered from the final scripts).
 - **The numbers come out.** The tables that the scripts write to `source_data/` (the
   counts and statistics behind Fig. 2, the load-balance figures, Supplementary Figs. 1
   and 3) are byte-identical to the ones the Methods were written from.
