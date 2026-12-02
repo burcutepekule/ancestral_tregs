@@ -6,7 +6,7 @@ version: 1.4.0
 date-released: 2026-12-02
 license: MIT
 repository-code: "https://github.com/burcutepekule/ancestral_tregs"
-doi: "10.5281/zenodo.24202660"
+doi: "10.5281/zenodo.24202659"
 authors:
   - family-names: Tepekule
     given-names: Burcu

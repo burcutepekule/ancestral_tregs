@@ -319,8 +319,9 @@ If you use this code or these data, please cite the paper:
 > have evolved before adaptive immunity in jawed vertebrates: a modeling study.*
 > [journal, year, DOI]
 
-Archived version of this repository (v1.0.0): https://doi.org/10.5281/zenodo.24202660
-(all versions: https://doi.org/10.5281/zenodo.24202659).
+Archived on Zenodo: https://doi.org/10.5281/zenodo.24202659. This DOI represents all
+versions and always resolves to the latest one; each release also has its own DOI, listed
+under "Versions" on that record.
 
 License: MIT (see `LICENSE`); it covers the code, the data tables and the figures.
 
