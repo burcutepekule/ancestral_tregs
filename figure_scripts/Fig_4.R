@@ -140,8 +140,8 @@ rat = TR[time > 0, {
 C = melt(rat, id.vars = c("i", "tau"), measure.vars = c("same", "star"), variable.name = "run", value.name = "lr")
 C = C[, .(med = exp(median(lr)), q1 = exp(quantile(lr, .25)), q3 = exp(quantile(lr, .75))), by = .(run, tau)]
 C[, run := factor(run, levels = c("same", "star"))]
-LAB_C = c(expression("Tregs-ON " * beta[r] * ", Tregs-OFF " * beta[r]),
-          expression("Tregs-ON " * beta[r]^"*" * ", Tregs-OFF " * beta[r]))
+LAB_C = c(expression("Tregs-ON, " * beta[r]),
+          expression("Tregs-ON, " * beta[r]^"*"))
 pnC = ggplot(C, aes(tau, med, colour = run, fill = run)) +
   geom_hline(yintercept = 1, colour = COL[["OFF"]], linewidth = 0.8) +
   T_PEAK_LINE +

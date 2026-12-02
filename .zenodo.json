@@ -1,5 +1,5 @@
 {
-  "title": "Code and data for: Cell-mediated immune regulation may have evolved before adaptive immunity in jawed vertebrates: a modeling study",
+  "title": "Code and data for: Ancestral Tregs may have evolved before adaptive immunity in jawed vertebrates: a modeling study",
   "upload_type": "software",
   "license": "MIT",
   "access_right": "open",
@@ -34,5 +34,5 @@
       "affiliation": "Princeton University"
     }
   ],
-  "version": "1.2.0"
+  "version": "1.2.1"
 }

@@ -1,4 +1,4 @@
-# Cell-mediated immune regulation may have evolved before adaptive immunity in jawed vertebrates: a modeling study
+# Ancestral Tregs may have evolved before adaptive immunity in jawed vertebrates: a modeling study
 
 Code and data for the paper by Burcu Tepekule, Lucas Mathieu, Viktor Müller,
 Roger D. Kouyos and C. Jessica E. Metcalf.
@@ -264,7 +264,7 @@ These checks were run on the repository as it is here, starting from the CSV fil
 - **The figures come out.** `setup_data.R` then `make_figures.sh` renders all 14 computed
   figures. All 14 are identical, pixel for pixel, to the images in the manuscript and to
   what the authors' working scripts produce from the original data files (checked
-  2026-12-01, after the manuscript images were re-rendered from the final scripts).
+  2026-12-02, after the manuscript images were re-rendered from the final scripts).
 - **The numbers come out.** The tables that the scripts write to `source_data/` (the
   counts and statistics behind Fig. 2, the load-balance figures, Supplementary Figs. 1
   and 3) are byte-identical to the ones the Methods were written from.
@@ -313,9 +313,9 @@ working draft (`fig06_first_peak` belongs to Fig. 4); the tables in section 5 an
 
 If you use this code or these data, please cite the paper:
 
-> Tepekule B., Mathieu L., Müller V., Kouyos R. D., Metcalf C. J. E. *Cell-mediated immune
-> regulation may have evolved before adaptive immunity in jawed vertebrates: a modeling
-> study.* [journal, year, DOI]
+> Tepekule B., Mathieu L., Müller V., Kouyos R. D., Metcalf C. J. E. *Ancestral Tregs may
+> have evolved before adaptive immunity in jawed vertebrates: a modeling study.*
+> [journal, year, DOI]
 
 Archived version of this repository (v1.0.0): https://doi.org/10.5281/zenodo.24202660
 (all versions: https://doi.org/10.5281/zenodo.24202659).
