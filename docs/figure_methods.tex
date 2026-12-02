@@ -82,7 +82,7 @@ Extended Data Fig.~1 & two forms of rescue, sterile and pathogenic help: attract
 Extended Data Fig.~3 & load balance, ON\_mono class & gated ON\_mono Treg-help combinations & 453 sterile, 500 pathogenic help (20 drawn per branch) & \ref{sec:figS02}\\
 Extended Data Fig.~4 & what a stronger ROS response buys and costs without Tregs, over the sweep's $(\beta_r, r_P)$ grid & gated pathogenic combinations whose Tregs-OFF system is bistable with an increasing threshold at all nine $\beta_r$ levels & 12{,}211 parameter sets $\times$ 9 levels, 2 stable steady states each & \ref{sec:figS03}\\
 Extended Data Fig.~5 & three classifications of the damage-matched pairs & the 8{,}789 pairs of Fig.~4 & 8{,}789 (15 eliminating, 8{,}774 persistent) & \ref{sec:figS04}\\
-Extended Data Fig.~7 & where the rescue probability is gained, and its spread & the combinations of Fig.~5, both branches & 440 of 717 crossing & \ref{sec:figS05}\\
+Extended Data Fig.~7 & where the rescue probability is gained & the combinations of Fig.~5, both branches & 440 of 717 crossing & \ref{sec:figS05}\\
 Supplementary Fig.~1 & basin boundary at $t=0$ & gated sterile and pathogenic combinations where Tregs help & A: one combination; B: 16{,}990 of the 89{,}328 sterile combinations measured, help class, 2{,}763--2{,}802 rows per coordinate; C: 17{,}495 pathogenic help, 2{,}367--2{,}714 rows & \ref{sec:fig5}\\
 Supplementary Fig.~2 & two forms of rescue, pathogenic harm: phase portraits, attractor shifts and rescue gap & the two example combinations (A, B) and the gated pathogenic harm branch (C--E) & 2 combinations, 10 initial conditions each; 5{,}246; C, E: 1{,}742; D: 1{,}180 & \ref{sec:figS06}\\
 Supplementary Fig.~3 & Treg treatments where Tregs harm & gated harm combinations after three further steps & A: 250 help + 250 harm; B: 189; C: 1{,}745; D--G: one combination & \ref{sec:figS07}\\
@@ -1874,7 +1874,7 @@ values $s, \eta \in \{0, 0.1, \dots, 1\}$. Every unit has equal weight.
   $q = 0.05, 0.10, \dots, 0.45$ (R \texttt{quantile}, type 7), each drawn with
   opacity 0.06 so that the fill darkens toward the median; the dot-dashed red
   line is the identity.
-\item \emph{Aligned marginal curves} (Figs.~5A, 5B). The mean of a set of
+\item \emph{Aligned marginal curves} (Figs.~5E, 5F). The mean of a set of
   curves cannot distinguish curves that rise gradually from curves that step,
   each at its own place, because averaging over the places blurs the step. Each
   curve is therefore shifted onto its own midpoint: with
@@ -1889,7 +1889,7 @@ values $s, \eta \in \{0, 0.1, \dots, 1\}$. Every unit has equal weight.
   different stretch of the shifted axis depending on where its own midpoint
   sits, so towards the ends the mean and the quantiles would be taken over a
   shrinking and self-selected subset -- the combinations whose midpoint is
-  early, which plateau lower than the rest. Figs.~5A and 5B are therefore drawn only
+  early, which plateau lower than the rest. Figs.~5E and 5F are therefore drawn only
   over the offsets at which at least 60\% of the curves are defined, which is
   $-0.70$ to $+0.10$ along stability (at least 274 of 440 curves at every offset
   drawn) and $-0.40$ to $+0.50$ along $\eta$ (at least 242 of 364). The vertical
@@ -1902,12 +1902,12 @@ values $s, \eta \in \{0, 0.1, \dots, 1\}$. Every unit has equal weight.
   $\bar P(s, \eta) = |\mathcal C|^{-1}\sum_{i\in\mathcal C} p_i(1 - s, \eta)$ is
   the mean surface. Both panels share one white-to-black scale from 0 to the
   largest difference in either.
-\item \emph{Single combinations} (Extended Data Figs.~7C--7F): the two marginals $m^s_i$ and
+\item \emph{Single combinations} (Figs.~5A--5D): the two marginals $m^s_i$ and
   $m^\eta_i$ of one unit against the axis value, with a vertical rule in the
   color of each curve at its own midpoint $x^{50}_i$. The four are units 195,
   203, 151 and 389, ordered by the midpoint of their stability curve (0.27,
-  0.46, 0.68 and 0.92), so that the quantity the aligned panels of Fig.~5
-  remove reads left to right across the row.
+  0.46, 0.68 and 0.92), so that the quantity panels 5E and 5F remove reads left
+  to right across the row above them.
 \end{itemize}
 Because $p_i \in [0,1]$, the identity line marks a response proportional to the
 axis value; a mean curve below it on most of the axis (smaller area under the
@@ -2353,7 +2353,7 @@ marginals against the axis value -- $P(\text{rescue})$ averaged over $\eta$
 (blue) and over stability (purple) -- with a vertical rule in the color of each
 curve at its own midpoint. They are ordered by the midpoint of the stability
 curve, 0.27, 0.46, 0.68 and 0.92, which is the spread that aligning removes in
- Figs.~5A and 5B. The branches are pooled; the per-branch values are the
+ Figs.~5E and 5F. The branches are pooled; the per-branch values are the
 sterile and pathogenic-help columns of Table~\ref{tab:imp-steps}.
 
 \section{\texorpdfstring{Generation of Supplementary Fig.~1: displacement of the basin boundary at $t=0$}{Generation of Supplementary Fig. 1: displacement of the basin boundary at t = 0}}

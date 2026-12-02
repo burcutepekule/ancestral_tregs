@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper and this repository."
 title: "Code and data for: Ancestral Tregs may have evolved before adaptive immunity in jawed vertebrates: a modeling study"
 type: software
-version: 1.2.1
+version: 1.3.0
 date-released: 2026-12-02
 license: MIT
 repository-code: "https://github.com/burcutepekule/ancestral_tregs"

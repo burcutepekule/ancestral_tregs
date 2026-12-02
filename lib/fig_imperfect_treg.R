@@ -463,9 +463,11 @@ imperfect_treg_examples = function(S, ids, letters = LETTERS[3:6]) {
       labs(title = bquote(bold(.(L))), x = "axis value", y = "P(rescue)") +
       theme_minimal(base_size = BS) +
       theme(panel.grid.minor = element_blank(),
-            plot.title = element_text(size = BS * 1.5),
-            axis.title = element_text(size = BS * 1.3),
-            axis.text = element_text(size = BS * 1.1),
+            ## matched to imp_shape_panels() so the two rows of Fig. 5 carry
+            ## the same type sizes
+            plot.title = element_text(size = BS * 1.7),
+            axis.title = element_text(size = BS * 1.75),
+            axis.text = element_text(size = BS * 1.35),
             legend.position = "none")
   }
   P = Map(one, ids, letters[seq_along(ids)])
@@ -473,7 +475,7 @@ imperfect_treg_examples = function(S, ids, letters = LETTERS[3:6]) {
   ## right-hand edge, under the grey scale of the row above
   P[[length(P)]] = P[[length(P)]] +
     theme(legend.position = "right",
-          legend.text = element_text(size = BS * 1.4),
+          legend.text = element_text(size = BS * 1.6),
           legend.text.align = 0, legend.key.size = unit(1.6, "lines"))
   Reduce(`|`, P)
 }

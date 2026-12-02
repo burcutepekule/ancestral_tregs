@@ -126,7 +126,7 @@ script in `pipeline/` that produced the data.
 | **Fig. 2** | efferocytosis-driven regulation knockout (`tau_eff = 0`, clearance intact): what the efferocytosis-driven regulation of macrophages buys | `Fig_2.R` | `effero_knockout`, `taueff_knockout`, `effero_fg_extra`, `taueff_fgx_combined` | `06`, `06c`, `06b` |
 | **Fig. 3** | Tregs shift both attractors and widen the range of injury the tissue recovers from (sterile). A, B: phase portraits. C: load balance. | `Fig_3.R` | `skeleton_sterile`, `rescue_sterile`, `load_balance_sterile`†, `selected_big` | `03`, `20` |
 | **Fig. 4** | damage-matched comparison: with Tregs the host can afford a stronger ROS response at equal damage | `Fig_4.R` | `fig04_gated_units`, `fig04_damage_matched_gated`, `fig06_window_damage`, `fig04b_v3_trajectories`†, `selected_big` | `43`, `40`, `44`, `41` |
-| **Fig. 5** | probability of rescue against Treg stability and specificity | `Fig_5.R` | `fig05_switch_prob_cells`, `fig05_switch_prob_units`, `fig05_units_*`, `rescue_*` | `60`–`63` |
+| **Fig. 5** | single parameter sets, and the probability of rescue against Treg stability and specificity | `Fig_5.R` | `fig05_switch_prob_cells`, `fig05_switch_prob_units`, `fig05_units_*`, `rescue_*` | `60`–`63` |
 | **Fig. 6** | proposed evolutionary window for the emergence of ancestral Tregs (timeline) | none: drawn by hand in BioRender from literature dates, `figures/main/Fig_6.png` | — | — |
 | **Extended Data Fig. 1** | attractor shifts and rescue gaps, sterile and pathogenic help | `Extended_Data_Fig_1.R` | `skeleton_*`, `rescue_*` (sterile, pathogenic help) | `03` |
 | **Extended Data Fig. 2** | as Fig. 3, for the pathogenic help branch | `Extended_Data_Fig_2.R` | `skeleton_pathogenic_help`, `rescue_pathogenic_help`, `load_balance_pathogenic_help`†, `selected_big` | `03`, `20` |
@@ -134,7 +134,7 @@ script in `pipeline/` that produced the data.
 | **Extended Data Fig. 4** | what a stronger ROS response buys and costs without Tregs | `Extended_Data_Fig_4.R` | `fig_beta_effero` | `45` |
 | **Extended Data Fig. 5** | three classifications of the damage-matched pairs | `Extended_Data_Fig_5.R` | as Fig. 4, and `fig06_first_peak` | `42` |
 | **Extended Data Fig. 6** | the unaligned versions of Fig. 5 A, B | `Extended_Data_Fig_6.R` | as Fig. 5 | `60`–`63` |
-| **Extended Data Fig. 7** | where the probability of rescue is gained, and single combinations | `Extended_Data_Fig_7.R` | as Fig. 5 | `60`–`63` |
+| **Extended Data Fig. 7** | where the probability of rescue is gained | `Extended_Data_Fig_7.R` | as Fig. 5 | `60`–`63` |
 | **Supplementary Fig. 1** | displacement of the basin boundary at t = 0 | `Supplementary_Fig_1.R` | `corridor_q_sterile_round1`, `corridor_q_pathogenic_help`, `cache_bnd_…`, `selected_big` | `21`–`23` |
 | **Supplementary Fig. 2** | the pathogenic combinations in which Tregs harm | `Supplementary_Fig_2.R` | `skeleton_pathogenic_harm`, `rescue_pathogenic_harm` | `03` |
 | **Supplementary Fig. 3** | Treg treatments on the combinations Tregs harm | `Supplementary_Fig_3.R` | `harm_rescue_data`, `harm_explore_cache`, `skeleton_pathogenic_harm` | `50`, `51` |
