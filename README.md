@@ -38,7 +38,8 @@ open figures/              # 3. look at them (macOS; any file browser will do)
 
 Step 1 computes nothing; it only converts the shipped CSV files. Step 2 reads those data
 and draws Figs. 2 to 5, Extended Data Figs. 1 to 7 and Supplementary Figs. 1 to 3. Fig. 1
-(the model diagram) and Fig. 6 (the evolutionary timeline) are drawn by hand and are kept as images.
+(the model diagram), Fig. 6 (the evolutionary timeline) and Extended Data Fig. 8 (the
+compartmental diagram) are not computed from the data and are kept as images.
 
 To render one figure: `Rscript figure_scripts/Fig_2.R`.
 
@@ -135,6 +136,7 @@ script in `pipeline/` that produced the data.
 | **Extended Data Fig. 5** | three classifications of the damage-matched pairs | `Extended_Data_Fig_5.R` | as Fig. 4, and `fig06_first_peak` | `42` |
 | **Extended Data Fig. 6** | the unaligned versions of Fig. 5 A, B | `Extended_Data_Fig_6.R` | as Fig. 5 | `60`–`63` |
 | **Extended Data Fig. 7** | where the probability of rescue is gained | `Extended_Data_Fig_7.R` | as Fig. 5 | `60`–`63` |
+| **Extended Data Fig. 8** | compartmental diagram of the model, one circle per state variable and one index per equation term | none: a diagram, `figures/extended_data/Extended_Data_Fig_8.png` | — | — |
 | **Supplementary Fig. 1** | displacement of the basin boundary at t = 0 | `Supplementary_Fig_1.R` | `corridor_q_sterile_round1`, `corridor_q_pathogenic_help`, `cache_bnd_…`, `selected_big` | `21`–`23` |
 | **Supplementary Fig. 2** | the pathogenic combinations in which Tregs harm | `Supplementary_Fig_2.R` | `skeleton_pathogenic_harm`, `rescue_pathogenic_harm` | `03` |
 | **Supplementary Fig. 3** | Treg treatments on the combinations Tregs harm | `Supplementary_Fig_3.R` | `harm_rescue_data`, `harm_explore_cache`, `skeleton_pathogenic_harm` | `50`, `51` |

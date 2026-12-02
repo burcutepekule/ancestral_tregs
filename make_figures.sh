@@ -13,8 +13,10 @@
 ## Everything else is read from the shipped data; the figure scripts integrate
 ## nothing except a handful of example trajectories.
 ##
-## Fig. 1 (the model diagram) and Fig. 6 (the evolutionary timeline) are drawn
-## by hand and are kept as images: figures/main/Fig_1.png, figures/main/Fig_6.png.
+## Fig. 1 (the model diagram), Fig. 6 (the evolutionary timeline) and Extended
+## Data Fig. 8 (the compartmental diagram) are not computed from the data and are
+## kept as images: figures/main/Fig_1.png, figures/main/Fig_6.png,
+## figures/extended_data/Extended_Data_Fig_8.png.
 ##
 ## out: figures/main/Fig_{2..5}.png
 ##      figures/extended_data/Extended_Data_Fig_{1..7}.png
